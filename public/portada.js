@@ -28,6 +28,18 @@
       </div>
       <img class="dv-banner" src="/recepcion-banner.webp"
         alt="Bienvenida a Dentista Viajero">
+      <section class="dv-pippo" aria-labelledby="dv-pippo-title">
+        <div class="dv-pippo-heading"><span class="dv-pippo-kicker">TU ASISTENTE DEL CONSULTORIO</span><h2 id="dv-pippo-title">Mi día con Pippo</h2><p>${day} · Una tarea a la vez.</p></div>
+        <div class="dv-pippo-grid">
+          <button id="pip-agenda"><b>Agenda</b><small id="pip-count-agenda">Consultando…</small></button>
+          <button id="pip-wa"><b>WhatsApp</b><small>Revisar recordatorios</small></button>
+          <button id="pip-patients"><b>Expedientes</b><small id="pip-count-patients">Consultando…</small></button>
+          <button id="pip-stock"><b>Inventario</b><small id="pip-count-stock">Consultando…</small></button>
+        </div>
+        <button class="dv-pippo-primary" id="pip-focus">Comenzar mi sesión de trabajo</button>
+        <div class="dv-pippo-quick"><button id="pip-new">+ Paciente</button><button id="pip-finance">Finanzas</button><button id="pip-balances">Saldos</button></div>
+      </section>
+      <h2 class="dv-module-title">Módulos del consultorio</h2>
       <div class="dv-menu">
         <button data-dv-nav="patients">
           <img src="/boton-pacientes.webp" alt="Pacientes">
@@ -87,7 +99,22 @@
       window.open('https://calendar.google.com/calendar/u/0/r',
         '_blank','noopener');
 
+    const agenda=()=>{const b=document.getElementById('dv-calendar-list');if(b)b.click();else document.getElementById('dv-calendar')?.click()};
+    const reminders=()=>window.dvOpenReminders?.();
+    document.getElementById('pip-agenda').onclick=agenda;
+    document.getElementById('pip-wa').onclick=reminders;
+    document.getElementById('dv-alerts').onclick=reminders;
+    document.getElementById('pip-patients').onclick=()=>go('patients');
+    document.getElementById('pip-stock').onclick=inventoryView;
+    document.getElementById('pip-finance').onclick=financeView;
+    document.getElementById('pip-balances').onclick=()=>go('balances');
+    document.getElementById('pip-new').onclick=()=>{patient=null;editPatient()};
+    document.getElementById('pip-focus').onclick=focusView;
+    const countAgenda=document.getElementById('pip-count-agenda'),countStock=document.getElementById('pip-count-stock'),countPatients=document.getElementById('pip-count-patients');
+    api('calendar/today').then(d=>{countAgenda.textContent=d.live?d.appointments.length+' citas hoy': 'Agenda sin conexión'}).catch(()=>{countAgenda.textContent='No disponible'});
+    api('inventory').then(d=>{const date=new Date().toLocaleDateString('en-CA');const n=d.items.filter(x=>x.quantity<=x.minimum||(x.expiry&&x.expiry<=date)).length;countStock.textContent=n+' alertas de stock o caducidad'}).catch(()=>{countStock.textContent='No disponible'});
     api('patients').then(rows => {
+      countPatients.textContent=rows.filter(p=>!p.archivado&&!p.tiene_odontograma&&p.odontograma_revisado!=='yes').length+' sin odontograma revisado';
       const today = new Date();
       const md = String(today.getMonth()+1).padStart(2,'0')
         + '-' + String(today.getDate()).padStart(2,'0');
@@ -102,9 +129,19 @@
     }).catch(() => {
       const el = document.getElementById('dv-birthdays');
       if (el) el.textContent = 'No disponible';
+      countPatients.textContent='No disponible';
     });
   };
 
+  let focusIndex=0;
+  function focusView(){
+    window.dvNav?.enter('pippo-focus',focusView);
+    const steps=[['Revisar recordatorios','Abre la bandeja y revisa los mensajes autorizados.',()=>window.dvOpenReminders?.()],['Revisar pacientes','Consulta los expedientes pendientes de actualización.',()=>go('patients')],['Revisar saldos','Consulta cotizaciones y abonos.',()=>go('balances')],['Revisar inventario','Consulta existencias y caducidades.',inventoryView],['Revisar finanzas','Consulta movimientos y cierre del día.',financeView]];
+    const step=steps[focusIndex];
+    app.innerHTML='<div class="dv-home"><div class="dv-top"><button class="dv-icon" id="pip-back">←</button><strong>Mi día con Pippo</strong></div><section class="dv-pippo"><p>Sesión de revisión · '+Math.min(focusIndex+1,steps.length)+' de '+steps.length+'</p><progress max="'+steps.length+'" value="'+focusIndex+'"></progress>'+(step?'<h2>'+step[0]+'</h2><p>'+step[1]+'</p><button class="dv-pippo-primary" id="pip-open">Abrir módulo</button><div class="dv-pippo-quick"><button id="pip-next">Ya revisé</button><button id="pip-skip">Saltar por ahora</button></div>':'<h2>Sesión terminada</h2><p>Los pendientes reales conservan su estado.</p><button id="pip-restart" class="dv-pippo-primary">Reiniciar sesión</button>')+'</section></div>';
+    document.getElementById('pip-back').onclick=home;
+    if(step){document.getElementById('pip-open').onclick=step[2];document.getElementById('pip-next').onclick=document.getElementById('pip-skip').onclick=()=>{focusIndex++;focusView()}}else document.getElementById('pip-restart').onclick=()=>{focusIndex=0;focusView()};
+  }
   function privateHub() {
     window.dvNav?.enter('privateHub',()=>privateHub());
     app.innerHTML = `<div class="dv-home">
