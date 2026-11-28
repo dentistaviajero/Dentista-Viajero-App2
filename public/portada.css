@@ -35,3 +35,22 @@
 .dv-private-pending{display:inline-block;background:#e8f5fb;color:#225779;border-radius:12px;padding:8px 10px;font-weight:650;font-size:13px}
 .dv-private-note{color:#426376;font-size:14px;margin-top:18px}
 @media(max-width:600px){.dv-private-grid{grid-template-columns:1fr;gap:12px}.dv-private-card{padding:16px}.dv-top #dv-private{min-width:44px}}
+
+/* Mi día: mobile-first, original artwork preserved */
+.dv-pippo{margin:14px 16px;padding:18px;border:1px solid #c5e2e8;border-radius:24px;background:linear-gradient(135deg,#fff,#edf9f8);box-shadow:0 6px 22px #07598512;color:#123b53}
+.dv-pippo h2{margin:6px 0;color:#075985;font-size:clamp(23px,5vw,32px)}
+.dv-pippo p{margin:6px 0 14px;line-height:1.5}
+.dv-pippo-kicker{font-size:11px;font-weight:800;letter-spacing:1px;color:#087c83}
+.dv-pippo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dv-pippo button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px}
+.dv-pippo-grid button{text-align:left;padding:13px;background:#fff;border:1px solid #c5e2e8;color:#123b53}
+.dv-pippo-grid b,.dv-pippo-grid small{display:block;overflow-wrap:anywhere}
+.dv-pippo-grid small{margin-top:5px;color:#426376}
+.dv-pippo-primary{display:block;width:100%;margin:14px 0 8px;background:#087c83;color:white;border:0;padding:12px;font-weight:700!important}
+.dv-pippo-quick{display:flex;gap:8px;flex-wrap:wrap}
+.dv-pippo-quick button{flex:1;background:white;color:#075985;border:1px solid #c5e2e8;padding:8px}
+.dv-pippo progress{width:100%;accent-color:#087c83}
+.dv-module-title{font-size:18px;margin:18px 16px 0;color:#07337b}
+.dv-pippo button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+@media(max-width:440px){.dv-pippo{margin:10px;padding:13px}.dv-pippo-grid button{padding:10px}}
+@media print{.dv-pippo,.dv-module-title{display:none!important}}
