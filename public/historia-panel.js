@@ -57,17 +57,7 @@
 
 /* Captura de identificación: no envía audio a servicios remotos. */
 (function(){
- const parse=function(text){
- const re=/(?:^|[\s,;.])(?:nombre del paciente|paciente|tel[eé]fono|celular|mam[aá]|madre|pap[aá]|padre|tutor|localidad|ciudad|colonia|vive en|edad)\b/giu;
- // Separar etiquetas explícitas y localidad al final del nombre del tutor.
- const s=text.trim().replace(/\s+/g," ");const labels=[...s.matchAll(re)];const out={};let age=s.match(/\b(\d{1,2})\s*años\b/i); 
- for(let i=0;i<labels.length;i++){let m=labels[i],k=m[0].trim().replace(/^[,;.]\s*/,"").toLowerCase(),v=s.slice(m.index+m[0].length,labels[i+1]?.index??s.length).replace(/^[\s,:;]+|[\s,;.]+$/g,"").replace(/[, ]+\d{1,2}\s*años\b.*$/i,"").trim();
- if(k==="paciente"||k==="nombre del paciente")out.nombre=v;
- else if(/tel|celular/.test(k)){const n=v.replace(/\D/g,"");if(n.length===10)out.telefono=n;}
- else if(/^(mam|madre|pap|padre|tutor)/.test(k)){out.tutor_parentesco=/^(mam|madre)/.test(k)?"Madre":/^(pap|padre)/.test(k)?"Padre":"Tutor";const loc=v.match(/\s+de\s+(.+)$/i);if(loc){out.ciudad=loc[1];v=v.slice(0,loc.index)}out.tutor_nombre=v;}
- else if(k==="colonia")out.colonia=v;else if(k!=="edad")out.ciudad=v;
- }return {fields:out,age:age?.[1]||""};
-};
+ const parse=function(text){const s=text.trim().replace(/\s+/g," ");const re=/(?:^|[\s,;.])(?:nombre del paciente|paciente|tel[eé]fono|celular|mam[aá]|madre|pap[aá]|padre|tutor|localidad|ciudad|colonia|vive en|edad)(?=$|[\s,:;.])/giu;const labels=[...s.matchAll(re)],out={};const age=s.match(/(\d{1,2})\s*años\b/i);for(let i=0;i<labels.length;i++){const m=labels[i],k=m[0].trim().replace(/^[,;.]\s*/,"").toLowerCase();let v=s.slice(m.index+m[0].length,labels[i+1]?.index??s.length).replace(/^[\s,:;]+|[\s,;.]+$/g,"").replace(/[, ]+\d{1,2}\s*años\b.*$/i,"").trim();if(!v)continue;if(k==="paciente"||k==="nombre del paciente")out.nombre=v;else if(/tel|celular/.test(k)){const n=v.replace(/\D/g,"");if(n.length===10)out.telefono=n;}else if(/^(mam|madre|pap|padre|tutor)/.test(k)){out.tutor_parentesco=/^(mam|madre)/.test(k)?"Madre":/^(pap|padre)/.test(k)?"Padre":"Tutor";const loc=v.match(/,\s*de\s+(.+)$/i);if(loc){out.ciudad=loc[1];v=v.slice(0,loc.index)}out.tutor_nombre=v;}else if(k==="colonia")out.colonia=v;else if(k!=="edad")out.ciudad=v;}return {fields:out,age:age?.[1]||""};};
  function attachDictation(){
  const form=document.querySelector('#patientform,#hc-identity');
  if(!form||form.querySelector('[data-dv-dictation]'))return;
