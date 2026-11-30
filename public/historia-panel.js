@@ -54,3 +54,32 @@
  printables=function(){active=true;current='notas';return oldPrint()};
  window.dvHistoriaAbrir=()=>ficha();window.dvClinicalLeave=()=>{active=false};
 })();
+
+/* Captura de identificación: no envía audio a servicios remotos. */
+(function(){
+ const parse=function(text){
+ const re=/(?:^|[\s,;.])(?:nombre del paciente|paciente|tel[eé]fono|celular|mam[aá]|madre|pap[aá]|padre|tutor|localidad|ciudad|colonia|vive en|edad)\b/giu;
+ // Separar etiquetas explícitas y localidad al final del nombre del tutor.
+ const s=text.trim().replace(/\s+/g," ");const labels=[...s.matchAll(re)];const out={};let age=s.match(/\b(\d{1,2})\s*años\b/i); 
+ for(let i=0;i<labels.length;i++){let m=labels[i],k=m[0].trim().replace(/^[,;.]\s*/,"").toLowerCase(),v=s.slice(m.index+m[0].length,labels[i+1]?.index??s.length).replace(/^[\s,:;]+|[\s,;.]+$/g,"").replace(/[, ]+\d{1,2}\s*años\b.*$/i,"").trim();
+ if(k==="paciente"||k==="nombre del paciente")out.nombre=v;
+ else if(/tel|celular/.test(k)){const n=v.replace(/\D/g,"");if(n.length===10)out.telefono=n;}
+ else if(/^(mam|madre|pap|padre|tutor)/.test(k)){out.tutor_parentesco=/^(mam|madre)/.test(k)?"Madre":/^(pap|padre)/.test(k)?"Padre":"Tutor";const loc=v.match(/\s+de\s+(.+)$/i);if(loc){out.ciudad=loc[1];v=v.slice(0,loc.index)}out.tutor_nombre=v;}
+ else if(k==="colonia")out.colonia=v;else if(k!=="edad")out.ciudad=v;
+ }return {fields:out,age:age?.[1]||""};
+};
+ function attachDictation(){
+ const form=document.querySelector('#patientform,#hc-identity');
+ if(!form||form.querySelector('[data-dv-dictation]'))return;
+ const panel=document.createElement('section');panel.dataset.dvDictation='1';panel.style.cssText='padding:12px;margin:0 0 16px;border:1px solid #b5dedc;border-radius:14px;background:#edf8f7';
+ panel.innerHTML='<button type="button" class="btn" data-mic>🎙 Dictar paciente</button><div data-body hidden><p>Dicta con el micrófono local o usa el teclado con dictado local. Revisa antes de guardar.</p><textarea data-text rows="4" aria-label="Texto dictado" placeholder="Paciente…, teléfono…, mamá…, localidad…"></textarea><button type="button" class="btn secondary" data-apply>Rellenar campos</button><p data-status role="status"></p></div>';
+ form.prepend(panel);const q=s=>panel.querySelector(s),mic=q('[data-mic]'),body=q('[data-body]'),input=q('[data-text]'),status=q('[data-status]');let rec;
+ mic.onclick=async()=>{body.hidden=false;if(rec){rec.stop();return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R||typeof R.available!=='function'){status.textContent='Reconocimiento local no disponible. Usa el teclado con dictado local o escribe.';input.focus();return}
+ try{const availability=await R.available({langs:['es-MX'],processLocally:true});if(!panel.isConnected)return;if(availability!=='available'){status.textContent='El idioma local no está instalado. Usa el teclado con dictado local o escribe.';input.focus();return}
+ const recognition=new R();if(!('processLocally' in recognition))throw Error();recognition.processLocally=true;recognition.lang='es-MX';recognition.continuous=false;recognition.interimResults=false;rec=recognition;recognition.onresult=e=>{if(panel.isConnected){input.value+=(input.value?' ':'')+Array.from(e.results).map(x=>x[0].transcript).join(' ');status.textContent='Texto recibido. Revisa y pulsa Rellenar campos.'}};recognition.onerror=()=>{status.textContent='No se pudo dictar localmente. Puedes escribir.'};recognition.onend=()=>{rec=null;mic.textContent='🎙 Dictar paciente'};recognition.start();mic.textContent='Detener dictado';}catch{rec=null;status.textContent='No se pudo iniciar el reconocimiento local.';input.focus()}};
+ q('[data-apply]').onclick=()=>{const d=parse(input.value);let count=0;for(const [k,v] of Object.entries(d.fields)){const el=form.elements.namedItem(k);if(!el||!v)continue;if(el.value&&el.value!==v&&!confirm('¿Reemplazar el campo '+k+'?'))continue;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));count++}status.textContent=count+' campos rellenados. '+(d.age?'Edad referida: '+d.age+' años; no se inventó fecha de nacimiento. ':'')+'Revisa los datos y guarda con el botón habitual.'};
+ const observer=new MutationObserver(()=>{if(!panel.isConnected){try{rec?.abort()}catch{}observer.disconnect()}});observer.observe(document.getElementById('app'),{childList:true,subtree:true});
+ }
+ new MutationObserver(attachDictation).observe(document.getElementById('app'),{childList:true,subtree:true});attachDictation();
+})();
