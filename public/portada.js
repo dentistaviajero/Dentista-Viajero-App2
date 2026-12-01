@@ -8,6 +8,18 @@
   const fecha = () => new Date().toLocaleDateString('es-MX');
   const safe = value => esc(value == null ? '' : value);
 
+  let installPrompt=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;const b=document.getElementById('dv-install');if(b)b.textContent='Aplicación instalada';});
+  async function installClinic(){
+    if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){alert('Ya estás utilizando la aplicación instalada.');return;}
+    if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();await p.userChoice;return;}catch{}}
+    const ua=navigator.userAgent;
+    const appleMobile=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(appleMobile)alert('En Safari, pulsa Compartir y después Añadir a pantalla de inicio. Confirma con Añadir.');
+    else if(/Mac/i.test(ua))alert('En Safari de macOS Sonoma o posterior: Archivo → Añadir al Dock. En Chrome o Edge, busca Instalar aplicación en el menú del navegador.');
+    else alert('En Chrome o Edge, abre el menú del navegador y busca Instalar aplicación, Aplicaciones o Crear acceso directo. Si no aparece, guarda esta página como favorito.');
+  }
   home = function () {
     const now = new Date();
     const day = now.toLocaleDateString('es-MX', {
@@ -18,6 +30,7 @@
     });
 
     app.innerHTML = `<div class="dv-home">
+      <div style="background:#087c83;padding:5px 10px;text-align:right"><button type="button" id="dv-install" style="background:transparent;color:white;border:1px solid #fff;border-radius:8px;padding:6px 12px;font-size:13px">↓ Instalar aplicación</button></div>
       <div class="dv-top">
         <button class="dv-icon" id="dv-home-button">⌂</button>
         <strong>Dentista Viajero · Clínica</strong>
@@ -71,6 +84,7 @@
     document.querySelectorAll('[data-dv-nav]').forEach(b =>
       b.onclick = () => go(b.dataset.dvNav)
     );
+    document.getElementById('dv-install').onclick = installClinic;
     document.getElementById('dv-home-button').onclick = home;
     document.getElementById('dv-exit').onclick = async () => {
       try { await api('logout','POST'); }
