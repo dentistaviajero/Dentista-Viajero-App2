@@ -1,3 +1,4 @@
+import { importIdentity } from './import-identity.js';
 import { calendarAPI, calendarCallback } from './calendar-api.js';
 import { clinicaV4API } from './clinica-v4-api.js';
 import { escuelasAPI } from './escuelas-api.js';
@@ -68,6 +69,7 @@ async function api(req,env){const db=env.DB;if(!db)return E('Falta enlace DB',50
  if(p==='/api/logout'&&m==='POST')return new Response('{"ok":true}',{headers:{'content-type':'application/json','set-cookie':'dv_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'}});
  if(!await valid(req,env))return E('Sesión no autorizada',401);
  if(p==='/api/me')return J({ok:true});
+ if(p==='/api/import-identity')return importIdentity(req,db,{J,E,read,uid,ensurePatientSexColumn});
  if(p==='/api/finance')return finance(req,db,u,m);
  if(p==='/api/inventory')return inventory(req,db,u,m);
  const calendarResponse=await calendarAPI(req,env);if(calendarResponse)return calendarResponse;
