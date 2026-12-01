@@ -85,6 +85,25 @@
       b.onclick = () => go(b.dataset.dvNav)
     );
     document.getElementById('dv-install').onclick = installClinic;
+    const full=document.createElement('button');
+    full.type='button';
+    full.textContent='⛶ Pantalla completa';
+    full.style.cssText='background:transparent;color:white;border:1px solid white;border-radius:8px;padding:6px 10px;font-size:13px;margin-right:6px';
+    document.getElementById('dv-install').before(full);
+    full.onclick=async()=>{
+      try{
+        if(document.fullscreenElement||document.webkitFullscreenElement){
+          const exit=document.exitFullscreen||document.webkitExitFullscreen;
+          if(exit)await exit.call(document);
+        }else{
+          const root=document.documentElement;
+          const enter=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
+          if(!enter)throw Error('No compatible');
+          await enter.call(root);
+        }
+      }catch(e){alert('Este navegador no permite activar pantalla completa desde la página. Prueba abrir la aplicación desde su icono o utilizar otro navegador compatible.');}
+    };
+
     document.getElementById('dv-home-button').onclick = home;
     document.getElementById('dv-exit').onclick = async () => {
       try { await api('logout','POST'); }
