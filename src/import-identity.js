@@ -17,7 +17,7 @@ export function inspect(rows,existing,today){
  if(matches.length||seen.has(key))errors.push('Posible duplicado: revisar manualmente');
  seen.add(key);
  const cutoff=new Date(today+'T12:00:00Z');cutoff.setUTCMonth(cutoff.getUTCMonth()-3);
- return {index:i,nombre,telefono,fecha_ingreso:r?.fecha_ingreso||'',fecha_nacimiento:r?.fecha_nacimiento||'',tutor_nombre:String(r?.tutor_nombre||'').slice(0,200),tutor_parentesco:r?.tutor_nombre?'Madre':'',ciudad:String(r?.ciudad||'').slice(0,200),colonia:String(r?.colonia||'').slice(0,200),estado:r?.fecha_ingreso<cutoff.toISOString().slice(0,10)?'ausente':'pendiente_regresar',shared,errors};
+ return {index:i,nombre,telefono,fecha_ingreso:r?.fecha_ingreso||'',fecha_nacimiento:r?.fecha_nacimiento||'',tutor_nombre:String(r?.tutor_nombre||'').slice(0,200),tutor_parentesco:r?.tutor_nombre?'Madre':'',ciudad:String(r?.ciudad||'').slice(0,200),colonia:String(r?.colonia||'').slice(0,200),origen:r?.recomendacion?'Recomendación':'',origen_otro:String(r?.recomendacion||'').slice(0,200),estado:r?.fecha_ingreso<cutoff.toISOString().slice(0,10)?'ausente':'pendiente_regresar',shared,errors};
  });
 }
 export async function importIdentity(req,db,helpers){
@@ -33,7 +33,7 @@ export async function importIdentity(req,db,helpers){
  const statements=[];
  for(const r of rows){
  const id=uid();
- statements.push(db.prepare("UPDATE dv2_counter SET value=value+1 WHERE name='patient'"),db.prepare("INSERT INTO dv2_patients(id,folio,nombre,telefono,fecha_ingreso,fecha_nacimiento,tutor_nombre,tutor_parentesco,ciudad,colonia,estado) VALUES(?,(SELECT value FROM dv2_counter WHERE name='patient'),?,?,?,?,?,?,?,?,?)").bind(id,r.nombre,r.telefono,r.fecha_ingreso,r.fecha_nacimiento||null,r.tutor_nombre,r.tutor_parentesco,r.ciudad,r.colonia,r.estado),db.prepare("INSERT INTO dv2_audit(id,entity,entity_id,action) VALUES(?,?,?,?)").bind(uid(),'patient',id,'import_identity'));
+ statements.push(db.prepare("UPDATE dv2_counter SET value=value+1 WHERE name='patient'"),db.prepare("INSERT INTO dv2_patients(id,folio,nombre,telefono,fecha_ingreso,fecha_nacimiento,tutor_nombre,tutor_parentesco,ciudad,colonia,estado,origen,origen_otro) VALUES(?,(SELECT value FROM dv2_counter WHERE name='patient'),?,?,?,?,?,?,?,?,?,?,?)").bind(id,r.nombre,r.telefono,r.fecha_ingreso,r.fecha_nacimiento||null,r.tutor_nombre,r.tutor_parentesco,r.ciudad,r.colonia,r.estado,r.origen,r.origen_otro),db.prepare("INSERT INTO dv2_audit(id,entity,entity_id,action) VALUES(?,?,?,?)").bind(uid(),'patient',id,'import_identity'));
  }
  await db.batch(statements);return J({created:rows.length},201);
 }
