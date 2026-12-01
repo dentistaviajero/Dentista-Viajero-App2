@@ -31,7 +31,7 @@ export async function calendarAPI(req,env){const u=new URL(req.url),p=u.pathname
  try{
  const params=new URLSearchParams({timeMin:start,timeMax:end,singleEvents:'true',orderBy:'startTime',maxResults:'250'});
  let page='',events=[];do{const d=await google(env,base+'?'+params+(page?'&pageToken='+encodeURIComponent(page):''));events.push(...(d.items||[]));page=d.nextPageToken||''}while(page);
- const appointments=events.filter(e=>e.status!=='cancelled'&&e.start?.dateTime&&iso(e.start.dateTime)>=start&&iso(e.start.dateTime)<end).map(e=>{const a=rows.find(x=>x.google_event_id===e.id);if(a&&['cancelada','descartada'].includes(a.estado))return null;return {nombre:a?.nombre||e.summary||'Cita sin nombre',edad:a?.edad||'',inicio:iso(e.start.dateTime)}}).filter(Boolean);
+ const appointments=events.filter(e=>e.status!=='cancelled'&&e.start?.dateTime&&iso(e.start.dateTime)>=start&&iso(e.start.dateTime)<end).map(e=>{const a=rows.find(x=>x.google_event_id===e.id);if(a&&['cancelada','descartada'].includes(a.estado))return null;return {nombre:a?.nombre||e.summary||'Cita sin nombre',edad:a?.edad||'',inicio:iso(e.start.dateTime),telefono:a?.telefono||'',permiso:!!a?.permiso,estado:a?.estado||'pendiente'}}).filter(Boolean);
  appointments.push(...local.filter(a=>!a.google_event_id));appointments.sort((a,b)=>a.inicio.localeCompare(b.inicio));return j({date,appointments,live:true});
  }catch(e){return j({date,appointments:local,live:false})}
  }
