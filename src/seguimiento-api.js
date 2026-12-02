@@ -2,6 +2,8 @@
 const J=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const E=(v,s=400)=>J({error:v},s);
 const keys=['preventive_date','next_date','treatment_review_date','appointment_date','appointment_time','birthday_coupon'];
+const promoKinds=['cumple','annie_joven','generaciones'];
+const clinicDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const statuses=['yes','pending','no'];
 const date=s=>s===''||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T12:00:00')));
 const time=s=>s===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
@@ -17,8 +19,11 @@ export async function seguimientoAPI(req,env){
  }
  if(p==='/api/seguimiento'&&m==='GET'){
   const rows=(await db.prepare('SELECT * FROM dv2_followup').all()).results;
-  const events=(await db.prepare('SELECT * FROM dv2_followup_events ORDER BY created_at DESC LIMIT 3000').all()).results;
-  await db.prepare('CREATE TABLE IF NOT EXISTS dv2_annie_sent (phone TEXT PRIMARY KEY, sent_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();const annie=(await db.prepare('SELECT phone FROM dv2_annie_sent').all()).results;const updates=(await db.prepare("SELECT * FROM dv2_followup_events WHERE kind='actualizacion'").all()).results;return J({rows,events,annie,updates});
+  const events=(await db.prepare("SELECT patient_id,event_key,status,message FROM dv2_followup_events WHERE kind IN ('cita','tratamiento','preventivo','primer_contacto','cumple','annie_joven','generaciones','actualizacion') ORDER BY created_at DESC").all()).results;
+  await db.prepare('CREATE TABLE IF NOT EXISTS dv2_annie_sent (phone TEXT PRIMARY KEY, sent_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();const annie=(await db.prepare('SELECT phone FROM dv2_annie_sent').all()).results;const updates=(await db.prepare("SELECT * FROM dv2_followup_events WHERE kind='actualizacion'").all()).results;const hasAgenda=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dv_appointments'").first();
+  const appointments=hasAgenda?(await db.prepare("SELECT id,patient_id,nombre,inicio,permiso FROM dv_appointments WHERE estado='pendiente' AND inicio>=? ORDER BY inicio").bind(new Date().toISOString()).all()).results:[];
+  const attendance=hasAgenda?(await db.prepare("SELECT patient_id,MAX(inicio) AS inicio FROM dv_appointments WHERE estado='atendida' AND patient_id IS NOT NULL AND inicio<=? GROUP BY patient_id").bind(new Date().toISOString()).all()).results:[];
+  return J({rows,events,annie,updates,appointments,attendance});
  }
  const match=p.match(/^\/api\/seguimiento\/([a-f0-9-]+)$/);
  if(match&&m==='PUT'){
@@ -40,18 +45,27 @@ export async function seguimientoAPI(req,env){
  }
  if(p==='/api/seguimiento/evento'&&m==='POST'){
   let d;try{d=await req.json()}catch{return E('JSON inválido')}
-  if(!d||!/^[-a-f0-9]{36}$/.test(d.patient_id||'')||typeof d.event_key!=='string'||d.event_key.length>130||!['cumple','preventivo','tratamiento','cita','cobro','primer_contacto','actualizacion'].includes(d.kind)||!['abierto','enviado','omitido'].includes(d.status)||typeof d.message!=='string'||!d.message.trim()||d.message.length>2500)return E('Evento inválido');
-  const c=await db.prepare('SELECT * FROM dv2_followup WHERE patient_id=?').bind(d.patient_id).first();if(!c)return E('Paciente sin configuración',403);
+  if(!d||!/^[-a-f0-9]{36}$/.test(d.patient_id||'')||typeof d.event_key!=='string'||d.event_key.length>130||!['cumple','preventivo','tratamiento','cita','cobro','primer_contacto','actualizacion','annie_joven','generaciones'].includes(d.kind)||!['abierto','enviado','omitido'].includes(d.status)||typeof d.message!=='string'||!d.message.trim()||d.message.length>2500)return E('Evento inválido');
+  const patient=await db.prepare('SELECT * FROM dv2_patients WHERE id=?').bind(d.patient_id).first();
+  if(!patient||patient.archivado)return E('Paciente no disponible',404);
+  const c=await db.prepare('SELECT * FROM dv2_followup WHERE patient_id=?').bind(d.patient_id).first();
+  const response=d.kind==='actualizacion'&&d.status==='omitido'&&/^actualizacion:\d{4}-\d{2}-\d{2}:respuesta$/.test(d.event_key);
+  if(!c&&!response)return E('Paciente sin configuración',403);
   if(d.kind==='primer_contacto'){
    if(!c.first_contact_enabled||c.first_contact_done||c.clinical_permission!=='pending'||c.billing_permission!=='pending'||c.promo_permission!=='pending')return E('Primer contacto no habilitado o ya realizado',403);
-  }else if(d.kind==='cumple'){
+  }else if(promoKinds.includes(d.kind)){
    if(c.promo_permission!=='yes')return E('Falta autorización promocional',403);
+   if(d.kind!=='cumple'){
+    const today=clinicDay(), birth=patient.fecha_nacimiento;
+    const years=Number(today.slice(0,4))-Number(String(birth||'').slice(0,4))-(today.slice(5)<String(birth||'').slice(5)?1:0);
+    if(!birth||!date(birth)||years<16||(d.kind==='annie_joven'&&!/^(f|femenino|femenina|mujer)$/i.test(String(patient.sexo||'').trim())))return E('Paciente fuera del grupo de la campaña',403);
+   }
   }else if(d.kind==='cobro'){
    if(c.billing_permission!=='yes')return E('Falta autorización para avisos de cobro',403);
-  }else if(c.clinical_permission!=='yes')return E('Falta autorización para recordatorios clínicos',403);
+  }else if(!response&&c.clinical_permission!=='yes')return E('Falta autorización para recordatorios clínicos',403);
   const old=await db.prepare('SELECT status FROM dv2_followup_events WHERE patient_id=? AND event_key=?').bind(d.patient_id,d.event_key).first();
-  if(old?.status==='enviado'&&d.status!=='enviado')return E('Mensaje ya marcado enviado');
-  await db.prepare(`INSERT INTO dv2_followup_events(id,patient_id,event_key,kind,status,message) VALUES(?,?,?,?,?,?) ON CONFLICT(patient_id,event_key) DO UPDATE SET status=excluded.status,message=excluded.message,updated_at=CURRENT_TIMESTAMP`).bind(crypto.randomUUID(),d.patient_id,d.event_key,d.kind,d.status,d.message).run();
+  if(old?.status==='enviado')return d.status==='enviado'?J({ok:true}):E('Mensaje ya marcado enviado');
+  await db.prepare(`INSERT INTO dv2_followup_events(id,patient_id,event_key,kind,status,message) VALUES(?,?,?,?,?,?) ON CONFLICT(patient_id,event_key) DO UPDATE SET status=excluded.status,message=excluded.message,updated_at=CURRENT_TIMESTAMP WHERE dv2_followup_events.status!='enviado'`).bind(crypto.randomUUID(),d.patient_id,d.event_key,d.kind,d.status,d.message).run();
   if(d.kind==='primer_contacto'&&d.status==='enviado')await db.prepare('UPDATE dv2_followup SET first_contact_done=1,first_contact_enabled=0,updated_at=CURRENT_TIMESTAMP WHERE patient_id=?').bind(d.patient_id).run();
   return J({ok:true});
  }
