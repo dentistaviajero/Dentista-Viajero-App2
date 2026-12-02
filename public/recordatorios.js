@@ -1,1 +1,196 @@
-LyogRGVudGlzdGEgVmlhamVybzogcGVybWlzb3MgaW5kZXBlbmRpZW50ZXMgeSByZXZpc2nDs24gbWFudWFsIGRlIG1lbnNhamVzLiAqLwooKCk9PnsndXNlIHN0cmljdCc7CmNvbnN0ICQ9cz0+ZG9jdW1lbnQucXVlcnlTZWxlY3RvcihzKSxlc2M9cz0+U3RyaW5nKHM/PycnKS5yZXBsYWNlKC9bJjw+IiddL2csYz0+KHsnJic6JyZhbXA7JywnPCc6JyZsdDsnLCc+JzonJmd0OycsJyInOicmcXVvdDsnfVtjXSkpOwpjb25zdCBjbGluaWNab25lPSdBbWVyaWNhL01leGljb19DaXR5JzsKY29uc3QgZGF5PXZhbHVlPT5uZXcgSW50bC5EYXRlVGltZUZvcm1hdCgnZW4tQ0EnLHt0aW1lWm9uZTpjbGluaWNab25lLHllYXI6J251bWVyaWMnLG1vbnRoOicyLWRpZ2l0JyxkYXk6JzItZGlnaXQnfSkuZm9ybWF0KG5ldyBEYXRlKHZhbHVlKSk7CmNvbnN0IHZhbGlkPXM9PntpZighL15cZHs0fS1cZHsyfS1cZHsyfSQvLnRlc3Qoc3x8JycpKXJldHVybiBmYWxzZTtjb25zdCBkPW5ldyBEYXRlKHMrJ1QxMjowMDowMFonKTtyZXR1cm4gTnVtYmVyLmlzRmluaXRlKCtkKSYmZC50b0lTT1N0cmluZygpLnNsaWNlKDAsMTApPT09c307CmNvbnN0IG1vbnRocz0ocyxuKT0+e2lmKCF2YWxpZChzKSlyZXR1cm4gJyc7Y29uc3QgZD1uZXcgRGF0ZShzKydUMTI6MDA6MDAnKSxkYXk9ZC5nZXREYXRlKCk7ZC5zZXREYXRlKDEpO2Quc2V0TW9udGgoZC5nZXRNb250aCgpK24pO2Quc2V0RGF0ZShNYXRoLm1pbihkYXksbmV3IERhdGUoZC5nZXRGdWxsWWVhcigpLGQuZ2V0TW9udGgoKSsxLDApLmdldERhdGUoKSkpO3JldHVybiBbZC5nZXRGdWxsWWVhcigpLFN0cmluZyhkLmdldE1vbnRoKCkrMSkucGFkU3RhcnQoMiwnMCcpLFN0cmluZyhkLmdldERhdGUoKSkucGFkU3RhcnQoMiwnMCcpXS5qb2luKCctJyl9Owpjb25zdCBhZ2U9KGIscyk9PntpZighdmFsaWQoYikpcmV0dXJuIG51bGw7bGV0IHk9K3Muc2xpY2UoMCw0KS0gK2Iuc2xpY2UoMCw0KTtpZihzLnNsaWNlKDUpPGIuc2xpY2UoNSkpeS0tO3JldHVybiB5fTsKY29uc3QgcGhvbmU9cz0+e2xldCB2PVN0cmluZyhzfHwnJykucmVwbGFjZSgvXEQvZywnJyk7aWYodi5sZW5ndGg9PT0xMCl2PSc1MicrdjtyZXR1cm4gL141MlxkezEwfSQvLnRlc3Qodik/djonJ307CmNvbnN0IGJsYW5rPSgpPT4oe2NsaW5pY2FsX3Blcm1pc3Npb246J3BlbmRpbmcnLGJpbGxpbmdfcGVybWlzc2lvbjoncGVuZGluZycscHJvbW9fcGVybWlzc2lvbjoncGVuZGluZycscGVybWlzc2lvbl9tZXRob2Q6JycscGVybWlzc2lvbl9ldmlkZW5jZTonJyxmaXJzdF9jb250YWN0X2VuYWJsZWQ6MCxmaXJzdF9jb250YWN0X2RvbmU6MCxwcmV2ZW50aXZlX2RhdGU6JycsbmV4dF9kYXRlOicnLHRyZWF0bWVudF9yZXZpZXdfZGF0ZTonJyxhcHBvaW50bWVudF9kYXRlOicnLGFwcG9pbnRtZW50X3RpbWU6JycsYmlydGhkYXlfY291cG9uOicnfSk7CmNvbnN0IGFwaTI9YXN5bmMocGF0aCxtZXRob2Q9J0dFVCcsYm9keSk9Pntjb25zdCByPWF3YWl0IGZldGNoKCcvYXBpL3NlZ3VpbWllbnRvJytwYXRoLHttZXRob2QsY3JlZGVudGlhbHM6J3NhbWUtb3JpZ2luJyxoZWFkZXJzOnsnY29udGVudC10eXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6Ym9keT9KU09OLnN0cmluZ2lmeShib2R5KTp1bmRlZmluZWR9KTtjb25zdCBqPWF3YWl0IHIuanNvbigpO2lmKCFyLm9rKXRocm93IEVycm9yKGouZXJyb3J8fCdFcnJvcicpO3JldHVybiBqfTsKbGV0IGFjdGl2ZT1mYWxzZTsKZnVuY3Rpb24gYWRkQnV0dG9uKCl7aWYoYWN0aXZlKXJldHVybjtjb25zdCBtZW51PSQoJy5kdi1ob21lIC5kdi1tZW51Jyk7aWYoIW1lbnV8fCQoJyNkdi1yZW1pbmRlcnMtb3BlbicpKXJldHVybjtjb25zdCBiPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpO2IuaWQ9J2R2LXJlbWluZGVycy1vcGVuJztiLnR5cGU9J2J1dHRvbic7Yi50ZXh0Q29udGVudD0n4pyJIFdoYXRzQXBwIMK3IFJlY29yZGF0b3Jpb3MnO2Iuc3R5bGUuY3NzVGV4dD0nZ3JpZC1jb2x1bW46MS8tMTt3aWR0aDoxMDAlO21pbi1oZWlnaHQ6NjZweDtib3JkZXI6MDtib3JkZXItcmFkaXVzOjIwcHg7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoMTEwZGVnLCMwOWFhNjAsIzA2N2I0Myk7Y29sb3I6d2hpdGU7Zm9udC13ZWlnaHQ6ODAwO2ZvbnQtc2l6ZTpjbGFtcCgxNnB4LDR2dywyM3B4KSc7Yi5vbmNsaWNrPW9wZW47bWVudS5hcHBlbmQoYil9Cm5ldyBNdXRhdGlvbk9ic2VydmVyKGFkZEJ1dHRvbikub2JzZXJ2ZSgkKCcjYXBwJyl8fGRvY3VtZW50LmJvZHkse3N1YnRyZWU6dHJ1ZSxjaGlsZExpc3Q6dHJ1ZX0pO2FkZEJ1dHRvbigpOwpjb25zdCBwcm9tb3Rpb249e2FubmllX2pvdmVuOidBbm5pZSDCtyBJbnZpdGFjacOzbiBkZSBwYXJ0ZXLDrWEnLGdlbmVyYWNpb25lczonR2VuZXJhY2lvbmVzIMK3IFR1IG9waW5pw7NuJ307CmNvbnN0IGlzRmVtYWxlPXA9Pi9eKGZ8ZmVtZW5pbm98ZmVtZW5pbmF8bXVqZXIpJC9pLnRlc3QoU3RyaW5nKHAuc2V4b3x8JycpLnRyaW0oKSk7CmNvbnN0IGxhdGVzdD0oLi4uZGF0ZXMpPT5kYXRlcy5maWx0ZXIodmFsaWQpLnNvcnQoKS5hdCgtMSk7CmNvbnN0IGV2ZW50RGF5PWU9PnsKIGNvbnN0IHZhbHVlPVN0cmluZyhlLnVwZGF0ZWRfYXR8fGUuY3JlYXRlZF9hdCkucmVwbGFjZSgnICcsJ1QnKTsKIGNvbnN0IGRhdGU9bmV3IERhdGUoLyg/Olp8WystXVxkezJ9OlxkezJ9KSQvLnRlc3QodmFsdWUpP3ZhbHVlOnZhbHVlKydaJyk7CiByZXR1cm4gTnVtYmVyLmlzRmluaXRlKCtkYXRlKT9kYXkoZGF0ZSk6Jyc7Cn07CgpmdW5jdGlvbiBidWlsZFF1ZXVlcyhwZW9wbGUscm93cyxldmVudHMsYW5uaWUsdXBkYXRlcyxhcHBvaW50bWVudHMsY2xvY2ssYXR0ZW5kYW5jZT1bXSl7CiBjb25zdCBub3c9ZGF5KGNsb2NrKSwgc3RhdGU9bmV3IE1hcChyb3dzLm1hcChyPT5bci5wYXRpZW50X2lkLHJdKSk7CiBjb25zdCBsb2c9bmV3IE1hcChldmVudHMubWFwKGU9PltlLnBhdGllbnRfaWQrJ3wnK2UuZXZlbnRfa2V5LGVdKSk7CiBjb25zdCB1cGRhdGVzQnlQYXRpZW50PU1hcC5ncm91cEJ5KHVwZGF0ZXMsZT0+ZS5wYXRpZW50X2lkKTsKIGNvbnN0IGNsaW5pYz1bXSwgcHJldmVudGlvbj1bXSwgdXBkYXRlPVtdLCByZXZpZXc9W10sIG1vdGhlcnM9W10sIHlvdW5nPVtdLCBnZW5lcmF0aW9ucz1bXSwgb3RoZXI9W107CiBjb25zdCBzZW50PW5ldyBTZXQoYW5uaWUubWFwKGU9PmUucGhvbmUpKTsKIGNvbnN0IGJ5SWQ9bmV3IE1hcChwZW9wbGUubWFwKHA9PltwLmlkLHBdKSk7CiBjb25zdCBzY2hlZHVsZWQ9bmV3IFNldCgpOwogY29uc3QgYXR0ZW5kZWQ9bmV3IE1hcChhdHRlbmRhbmNlLm1hcChhPT5bYS5wYXRpZW50X2lkLGEuaW5pY2lvXSkpOwogY29uc3QgY2FuTWVzc2FnZT0ocCxjKT0+cGhvbmUocC50ZWxlZm9ubykmJmMuY2xpbmljYWxfcGVybWlzc2lvbj09PSd5ZXMnOwogY29uc3QgYWRkPShxdWV1ZSxwLGtpbmQsbGFiZWwsa2V5LG1lc3NhZ2UsZGF0ZT0nJyxzZW5kPXRydWUpPT57CiAgaWYoc2VuZCYmWydlbnZpYWRvJywnb21pdGlkbyddLmluY2x1ZGVzKGxvZy5nZXQocC5pZCsnfCcra2V5KT8uc3RhdHVzKSlyZXR1cm47CiAgcXVldWUucHVzaCh7cCxraW5kLGxhYmVsLGtleSxtZXNzYWdlLGRhdGUsc2VuZH0pOwogfTsKIGNvbnN0IGxvY2FsRGF0ZVRpbWU9YXQ9Pm5ldyBJbnRsLkRhdGVUaW1lRm9ybWF0KCdlcy1NWCcse3RpbWVab25lOmNsaW5pY1pvbmUsZGF0ZVN0eWxlOidtZWRpdW0nLHRpbWVTdHlsZTonc2hvcnQnfSkuZm9ybWF0KG5ldyBEYXRlKGF0KSk7CiBmb3IoY29uc3QgYSBvZiBhcHBvaW50bWVudHMpewogIGNvbnN0IHA9YnlJZC5nZXQoYS5wYXRpZW50X2lkKTsKICBpZihwPy5hcmNoaXZhZG8pY29udGludWU7CiAgaWYocClzY2hlZHVsZWQuYWRkKHAuaWQpOwogIGNvbnN0IGNhblNlbmQ9cCYmYS5wZXJtaXNvJiZjYW5NZXNzYWdlKHAsc3RhdGUuZ2V0KHAuaWQpfHxibGFuaygpKTsKICBjb25zdCBwYXRpZW50PXB8fHtpZDonJyxub21icmU6YS5ub21icmV9OwogIGFkZChjbGluaWMscGF0aWVudCwnY2l0YScsJ0NpdGEgcHJvZ3JhbWFkYScsJ2FnZW5kYTonK2EuaWQrJzonK2EuaW5pY2lvLAogICAgJ0hvbGEuIFRlIHNhbHVkYW1vcyBkZSBEZW50aXN0YSBWaWFqZXJvLiBUZSByZWNvcmRhbW9zIGxhIGNpdGEgZGUgJytwYXRpZW50Lm5vbWJyZSsnIGVsICcrbG9jYWxEYXRlVGltZShhLmluaWNpbykrJy4gwr9Ob3MgY29uZmlybWFzIGFzaXN0ZW5jaWE/JyxhLmluaWNpbyxCb29sZWFuKGNhblNlbmQpKTsKIH0KIGZvcihjb25zdCBwIG9mIHBlb3BsZSl7CiAgaWYocC5hcmNoaXZhZG8pY29udGludWU7CiAgY29uc3QgYz1zdGF0ZS5nZXQocC5pZCl8fGJsYW5rKCksIGZpcnN0PShwLm5vbWJyZXx8JycpLnRyaW0oKS5zcGxpdCgvXHMrLylbMF18fCdwYWNpZW50ZSc7CiAgY29uc3QgdHV0b3I9cC50dXRvcl9ub21icmU/LnRyaW0oKXx8J2ZhbWlsaWEnLCB5ZWFycz1hZ2UocC5mZWNoYV9uYWNpbWllbnRvLG5vdyk7CiAgY29uc3QgY2xpbmljYWw9Y2FuTWVzc2FnZShwLGMpLCBwcm9tb3Rpb25hbD1waG9uZShwLnRlbGVmb25vKSYmYy5wcm9tb19wZXJtaXNzaW9uPT09J3llcyc7CiAgY29uc3QgbWFudWFsQXQ9dmFsaWQoYy5hcHBvaW50bWVudF9kYXRlKSYmYy5hcHBvaW50bWVudF90aW1lP2MuYXBwb2ludG1lbnRfZGF0ZSsnVCcrYy5hcHBvaW50bWVudF90aW1lKyc6MDAtMDY6MDAnOicnOwogIGNvbnN0IG1hbnVhbFVwY29taW5nPUJvb2xlYW4obWFudWFsQXQmJkRhdGUucGFyc2UobWFudWFsQXQpPj0rY2xvY2spOwogIGlmKG1hbnVhbFVwY29taW5nJiYhc2NoZWR1bGVkLmhhcyhwLmlkKSl7CiAgIGFkZChjbGluaWMscCwnY2l0YScsJ0NpdGEgcHJvZ3JhbWFkYScsJ2NpdGE6JytjLmFwcG9pbnRtZW50X2RhdGUrJ1QnK2MuYXBwb2ludG1lbnRfdGltZSwKICAgICdIb2xhLCAnK3R1dG9yKycuIFRlIHJlY29yZGFtb3MgbGEgY2l0YSBkZSAnK2ZpcnN0KycgZWwgJytsb2NhbERhdGVUaW1lKG1hbnVhbEF0KSsnLiDCv05vcyBjb25maXJtYXMgYXNpc3RlbmNpYT8nLG5ldyBEYXRlKG1hbnVhbEF0KS50b0lTT1N0cmluZygpLEJvb2xlYW4oY2xpbmljYWwpKTsKICB9CiAgY29uc3QgaGFzQXBwb2ludG1lbnQ9c2NoZWR1bGVkLmhhcyhwLmlkKXx8bWFudWFsVXBjb21pbmc7CiAgY29uc3QgYWN0aXZlPXAudHJhdGFtaWVudG9fYWN0aXZvfHxbJ2FjdGl2bycsJ2VuX3RyYXRhbWllbnRvJywnb3BlcmF0b3JpYScsJ29ydG9wZWRpYSddLmluY2x1ZGVzKFN0cmluZyhwLmVzdGFkb3x8JycpLnRyaW0oKS50b0xvd2VyQ2FzZSgpKTsKICBjb25zdCB0cmVhdG1lbnREdWU9dmFsaWQoYy50cmVhdG1lbnRfcmV2aWV3X2RhdGUpJiZjLnRyZWF0bWVudF9yZXZpZXdfZGF0ZTw9bm93OwogIGlmKCFoYXNBcHBvaW50bWVudCYmKGFjdGl2ZXx8dHJlYXRtZW50RHVlKSl7CiAgIGFkZChjbGluaWMscCwndHJhdGFtaWVudG8nLGFjdGl2ZT8nUGFjaWVudGUgYWN0aXZvIMK3IHNlZ3VpbWllbnRvJzonUmV2aXNpw7NuIGRlIHRyYXRhbWllbnRvJywKICAgICd0cmF0OicrKHRyZWF0bWVudER1ZT9jLnRyZWF0bWVudF9yZXZpZXdfZGF0ZTpub3cpLAogICAgJ0hvbGEsICcrdHV0b3IrJy4gVGUgc2FsdWRhbW9zIGRlIERlbnRpc3RhIFZpYWplcm8uIMK/RGVzZWFuIGFnZW5kYXIgdW5hIHJldmlzacOzbiBkZSBzZWd1aW1pZW50byBwYXJhICcrZmlyc3QrJz8nLCAnJywKICAgIEJvb2xlYW4oY2xpbmljYWwmJnRyZWF0bWVudER1ZSkpOwogIH0KICBjb25zdCBwcmV2ZW50aXZlPWxhdGVzdChjLnByZXZlbnRpdmVfZGF0ZSxwLnVsdGltYV9wcmV2ZW5jaW9uX3JlYWwpOwogIGNvbnN0IGR1ZT1wcmV2ZW50aXZlJiZ2YWxpZChjLm5leHRfZGF0ZSkmJmMubmV4dF9kYXRlPnByZXZlbnRpdmU/Yy5uZXh0X2RhdGU6CiAgICBwcmV2ZW50aXZlJiZ5ZWFycyE9PW51bGwmJnllYXJzPj0wP21vbnRocyhwcmV2ZW50aXZlLHllYXJzPDY/Mzo2KTonJzsKICBpZighaGFzQXBwb2ludG1lbnQmJmNsaW5pY2FsJiZkdWUmJmR1ZTw9bm93KXsKICAgYWRkKHByZXZlbnRpb24scCwncHJldmVudGl2bycsJ0NvbnRyb2wgcHJldmVudGl2bycsJ3ByZXY6JytkdWUsCiAgICAnSG9sYSwgJyt0dXRvcisnLiBUZSBzYWx1ZGFtb3MgZGUgRGVudGlzdGEgVmlhamVybyBPZG9udG9wZWRpYXRyYS4gRXMgbW9tZW50byBkZSBwcm9ncmFtYXIgbGEgcmV2aXNpw7NuIHByZXZlbnRpdmEgZGUgJytmaXJzdCsnLiDCv0Rlc2VhcyBxdWUgYWNvcmRlbW9zIHVuYSBmZWNoYT8nLGR1ZSk7CiAgfQogIGNvbnN0IGF0dGVuZGVkQXQ9YXR0ZW5kZWQuZ2V0KHAuaWQpOwogIGNvbnN0IGFic2VuY2U9bGF0ZXN0KGF0dGVuZGVkQXQ/ZGF5KGF0dGVuZGVkQXQpOicnLHAudWx0aW1hX2F0ZW5jaW9uX3JlYWwscC5mZWNoYV9pbmdyZXNvLHAuY3JlYXRlZF9hdD8uc2xpY2UoMCwxMCkscHJldmVudGl2ZSk7CiAgaWYoIWhhc0FwcG9pbnRtZW50JiZwLmhpc3RvcmlhX3JldmlzYWRhIT09J3llcycmJmFic2VuY2UmJm1vbnRocyhhYnNlbmNlLDMpPG5vdyl7CiAgIGNvbnN0IHByZWZpeD0nYWN0dWFsaXphY2lvbjonK2Fic2VuY2UrJzonOwogICBjb25zdCBwcmlvcj0odXBkYXRlc0J5UGF0aWVudC5nZXQocC5pZCl8fFtdKS5maWx0ZXIoZT0+CiAgICBlLmV2ZW50X2tleS5zdGFydHNXaXRoKHByZWZpeCl8fCgvXmFjdHVhbGl6YWNpb246XGQrJC8udGVzdChlLmV2ZW50X2tleSkmJmV2ZW50RGF5KGUpPmFic2VuY2UpKTsKICAgaWYoIXByaW9yLnNvbWUoZT0+ZS5zdGF0dXM9PT0nb21pdGlkbycpKXsKICAgIGNvbnN0IHNlbnREYXlzPVsuLi5uZXcgU2V0KHByaW9yLmZpbHRlcihlPT5lLnN0YXR1cz09PSdlbnZpYWRvJykubWFwKGV2ZW50RGF5KS5maWx0ZXIodmFsaWQpKV0uc29ydCgpOwogICAgY29uc3QgY3ljbGVzPVtdOwogICAgZm9yKGNvbnN0IGRhdGUgb2Ygc2VudERheXMpaWYoIWN5Y2xlcy5sZW5ndGh8fGRhdGU+PW1vbnRocyhjeWNsZXMuYXQoLTEpLDEpKWN5Y2xlcy5wdXNoKGRhdGUpOwogICAgY29uc3QgbmV4dD1jeWNsZXMubGVuZ3RoP21vbnRocyhjeWNsZXMuYXQoLTEpLDEpOm5vdzsKICAgIGNvbnN0IHJlc3BvbnNlS2V5PXByZWZpeCsncmVzcHVlc3RhJzsKICAgIGlmKGN5Y2xlcy5sZW5ndGg+PTYmJm5leHQ8PW5vdylyZXZpZXcucHVzaCh7cCxrZXk6cmVzcG9uc2VLZXksZGF0ZTpuZXh0fSk7CiAgICBpZihjeWNsZXMubGVuZ3RoJiZuZXh0Pm5vdyl1cGRhdGUucHVzaCh7cCxsYWJlbDonRW4gZXNwZXJhIGRlIHJlc3B1ZXN0YScsZGF0ZTonJyxzZW5kOmZhbHNlLHJlc3BvbnNlS2V5fSk7CiAgICBpZihjeWNsZXMubGVuZ3RoPDYmJm5leHQ8PW5vdyYmY2xpbmljYWwpewogICAgIGNvbnN0IGtleT1wcmVmaXgrY3ljbGVzLmxlbmd0aDsKICAgICBhZGQodXBkYXRlLHAsJ2FjdHVhbGl6YWNpb24nLCdBY3R1YWxpemFyIGV4cGVkaWVudGUgwrcgJysoY3ljbGVzLmxlbmd0aCsxKSsnIGRlIDYnLGtleSwKICAgICAgJ8KhSG9sYSEgU295IFBpcHBvLCBkZSBEZW50aXN0YSBWaWFqZXJvLiBOb3MgZ3VzdGFyw61hIGFjdHVhbGl6YXIgZWwgZXhwZWRpZW50ZSBkZW50YWwgZGUgJytmaXJzdCsnIHkgc2FiZXIgY8OzbW8gdmEgc3Ugc29ucmlzYS4gwr9Ob3MgYXl1ZGFuIGEgcG9uZXJub3MgYWwgZMOtYT8gU2kgeWEgdGllbmVuIGNpdGEgbyBwcmVmaWVyZW4gZGVqYXIgZGUgcmVjaWJpciBhdmlzb3MsIGF2w61zZW5ub3MuJyxuZXh0KTsKICAgICBpZih1cGRhdGUuYXQoLTEpPy5rZXk9PT1rZXkmJnVwZGF0ZS5hdCgtMSk/LnAuaWQ9PT1wLmlkKXVwZGF0ZS5hdCgtMSkucmVzcG9uc2VLZXk9cmVzcG9uc2VLZXk7CiAgICB9CiAgIH0KICB9CiAgaWYocHJvbW90aW9uYWwpewogICBjb25zdCB0ZWw9cGhvbmUocC50ZWxlZm9ubyk7CiAgIGlmKC9eKG1hZHJlfG1hbVthw6FdKSQvaS50ZXN0KFN0cmluZyhwLnR1dG9yX3BhcmVudGVzY298fCcnKS50cmltKCkpJiYhc2VudC5oYXModGVsKSl7CiAgICBzZW50LmFkZCh0ZWwpOwogICAgbW90aGVycy5wdXNoKHtwLG1lc3NhZ2U6J8KhSG9sYSwgbWFtw6EhIFNveSBQaXBwby4gUG9yIGZvcm1hciBwYXJ0ZSBkZSBEZW50aXN0YSBWaWFqZXJvLCB0aWVuZXMgdW4gY3Vww7NuIGRlICQyMDAgZGUgZGVzY3VlbnRvIGVuIHR1IGNvbnN1bHRhIGRlIHBhcnRlcsOtYSBvIG1hc2FqZSBjb24gQW5uaWUgQXJlbmFzLiBBZ2VuZGEgZW4gaHR0cHM6Ly93YS5tZS81MjIyOTIxMTE1NTQuIMKhVGFtYmnDqW4gbWVyZWNlcyBjdWlkYXJ0ZSEnfSk7CiAgIH0KICAgaWYoeWVhcnMhPT1udWxsJiZ5ZWFycz49MTYpewogICAgY29uc3QgZWxpZ2libGU9bW9udGhzKHAuZmVjaGFfbmFjaW1pZW50bywxNioxMik7CiAgICBpZihpc0ZlbWFsZShwKSlhZGQoeW91bmcscCwnYW5uaWVfam92ZW4nLHByb21vdGlvbi5hbm5pZV9qb3ZlbiwnYW5uaWVfam92ZW46djEnLAogICAgICdIb2xhLCAnK2ZpcnN0KycuIFNveSBQaXBwbywgZGUgRGVudGlzdGEgVmlhamVyby4gUXVlcmVtb3MgY29tcGFydGlyIGNvbnRpZ28gdW5hIGludml0YWNpw7NuIHBhcmEgY29ub2NlciBsb3Mgc2VydmljaW9zIGRlIHBhcnRlcsOtYSBkZSBBbm5pZSBBcmVuYXMuIFNpIHRlIGludGVyZXNhLCBwdWVkZXMgZXNjcmliaXJsZSBhIGh0dHBzOi8vd2EubWUvNTIyMjkyMTExNTU0LicsZWxpZ2libGUpOwogICAgYWRkKGdlbmVyYXRpb25zLHAsJ2dlbmVyYWNpb25lcycscHJvbW90aW9uLmdlbmVyYWNpb25lcywnZ2VuZXJhY2lvbmVzOnYxJywKICAgICAnwqFIb2xhLCAnK2ZpcnN0KychIFNveSBQaXBwbywgZGUgT2RvbnRvbG9nw61hIERpdmVydGlkYS4gTm9zIGRhIG11Y2hvIGd1c3RvIHNhYmVyIHF1ZSBxdWllbmVzIG5vcyB2aXNpdGFiYW4gZGUgcGVxdWXDsW9zIHlhIHNvbiBhZG9sZXNjZW50ZXMgbyBhZHVsdG9zLiBOb3MgZW5jYW50YXLDrWEgY29ub2NlciB0dSBvcGluacOzbiBzb2JyZSB0dSBleHBlcmllbmNpYSBjb24gbm9zb3Ryb3MuIFNpIHRlIGFwZXRlY2UsIGTDqWphbm9zIHVuYSBvcGluacOzbiBlbiBudWVzdHJhIHDDoWdpbmEgbyBlc2Nyw61iZW5vcyBwb3IgYXF1w60uIMKhR3JhY2lhcyBwb3IgY3JlY2VyIGNvbiBub3NvdHJvcyEnLGVsaWdpYmxlKTsKICAgfQogICBpZih2YWxpZChwLmZlY2hhX25hY2ltaWVudG8pJiZwLmZlY2hhX25hY2ltaWVudG8uc2xpY2UoNSk9PT1ub3cuc2xpY2UoNSkpYWRkKG90aGVyLHAsJ2N1bXBsZScsJ0N1bXBsZWHDsW9zJywnY3VtcGxlOicrbm93LnNsaWNlKDAsNCksCiAgICAgJ8KhRmVsaXogY3VtcGxlYcOxb3MsICcrZmlyc3QrJyEgVGUgc2FsdWRhIERlbnRpc3RhIFZpYWplcm8uICcrKGMuYmlydGhkYXlfY291cG9ufHwnVGUgZGVzZWFtb3MgdW4gZXhjZWxlbnRlIGTDrWEuJykpOwogIH0KICBpZihwaG9uZShwLnRlbGVmb25vKSYmYy5maXJzdF9jb250YWN0X2VuYWJsZWQmJiFjLmZpcnN0X2NvbnRhY3RfZG9uZSYmWydjbGluaWNhbF9wZXJtaXNzaW9uJywnYmlsbGluZ19wZXJtaXNzaW9uJywncHJvbW9fcGVybWlzc2lvbiddLmV2ZXJ5KGs9PmNba109PT0ncGVuZGluZycpKXsKICAgYWRkKG90aGVyLHAsJ3ByaW1lcl9jb250YWN0bycsJ1NvbGljaXRhciBhdXRvcml6YWNpw7NuJywnY29udGFjdG86aW5pY2lhbCcsCiAgICAnQnVlbiBkw61hLiBMZSBzYWx1ZGFtb3MgZGUgRGVudGlzdGEgVmlhamVybyBPZG9udG9wZWRpYXRyYS4gwr9EZXNlYSByZWNpYmlyIHBvciBXaGF0c0FwcCBhdmlzb3MgZGUgcHLDs3hpbWFzIHJldmlzaW9uZXMgZGVudGFsZXM/IFNpIGVzdMOhIGRlIGFjdWVyZG8sIHJlc3BvbmRhIFPDjTsgc2kgbm8gZGVzZWEgcmVjaWJpcmxvcywgcmVzcG9uZGEgTk8uIEdyYWNpYXMuJyk7CiAgfQogfQogY2xpbmljLnNvcnQoKGEsYik9Pk51bWJlcihiLmtpbmQ9PT0nY2l0YScpLU51bWJlcihhLmtpbmQ9PT0nY2l0YScpfHxhLmRhdGUubG9jYWxlQ29tcGFyZShiLmRhdGUpfHxhLnAubm9tYnJlLmxvY2FsZUNvbXBhcmUoYi5wLm5vbWJyZSwnZXMnKSk7CiBmb3IoY29uc3QgcXVldWUgb2YgW3ByZXZlbnRpb24sdXBkYXRlLHJldmlldyx5b3VuZyxnZW5lcmF0aW9uc10pcXVldWUuc29ydCgoYSxiKT0+YS5kYXRlLmxvY2FsZUNvbXBhcmUoYi5kYXRlKSk7CiByZXR1cm4ge2NsaW5pYyxwcmV2ZW50aW9uLHVwZGF0ZSxyZXZpZXcsbW90aGVycyx5b3VuZyxnZW5lcmF0aW9ucyxvdGhlcixsb2d9Owp9Cgphc3luYyBmdW5jdGlvbiBvcGVuKCl7CiB3aW5kb3cuZHZOYXY/LmVudGVyKCdyZW1pbmRlcnMnLG9wZW4pOwogYWN0aXZlPXRydWU7CiBjb25zdCBhcHA9JCgnI2FwcCcpOwogYXBwLmlubmVySFRNTD0nPG1haW4gY2xhc3M9ImR2LWZvbGxvd3VwIj48aDI+Q2FyZ2FuZG/igKY8L2gyPjwvbWFpbj4nOwogbGV0IHF1ZXVlczsKIHRyeXsKICBjb25zdCBbcGVvcGxlLHtyb3dzLGV2ZW50cyxhbm5pZT1bXSx1cGRhdGVzPVtdLGFwcG9pbnRtZW50cz1bXSxhdHRlbmRhbmNlPVtdfV09YXdhaXQgUHJvbWlzZS5hbGwoW2FwaSgncGF0aWVudHMnKSxhcGkyKCcnKV0pOwogIHF1ZXVlcz1idWlsZFF1ZXVlcyhwZW9wbGUscm93cyxldmVudHMsYW5uaWUsdXBkYXRlcyxhcHBvaW50bWVudHMsbmV3IERhdGUoKSxhdHRlbmRhbmNlKTsKIH1jYXRjaChlKXsKICBhcHAuaW5uZXJIVE1MPSc8bWFpbiBjbGFzcz0iZHYtZm9sbG93dXAiPjxoMj5FcnJvciBkZSBzZWd1aW1pZW50bzwvaDI+PHA+Jytlc2MoZS5tZXNzYWdlKSsnPC9wPjxidXR0b24gaWQ9ImR2LWJhY2siPlZvbHZlcjwvYnV0dG9uPjwvbWFpbj4nOwogICQoJyNkdi1iYWNrJykub25jbGljaz1iYWNrOwogIHJldHVybjsKIH0KIGNvbnN0IGFjdGlvbnM9W10sIHJlc3BvbnNlQWN0aW9ucz1bXTsKIGNvbnN0IHtjbGluaWMscHJldmVudGlvbix1cGRhdGUscmV2aWV3LG1vdGhlcnMseW91bmcsZ2VuZXJhdGlvbnMsb3RoZXIsbG9nfT1xdWV1ZXM7CiBjb25zdCByZXNwb25zZUJ1dHRvbj0ocCxrZXkpPT57CiAgY29uc3QgaT1yZXNwb25zZUFjdGlvbnMucHVzaCh7cCxrZXl9KS0xOwogIHJldHVybiAnPGJ1dHRvbiBjbGFzcz0ic2Vjb25kYXJ5IiBkYXRhLXJlc3BvbnNlPSInK2krJyI+UmVnaXN0cmFyIHJlc3B1ZXN0YTwvYnV0dG9uPic7CiB9OwogY29uc3QgcmVuZGVyPSh4KT0+ewogIGNvbnN0IHRpdGxlPSc8c3BhbiBjbGFzcz0iYmFkZ2UiPicrZXNjKHgubGFiZWwpKyc8L3NwYW4+PGgzPicrZXNjKHgucC5ub21icmUpKyc8L2gzPic7CiAgaWYoIXguc2VuZClyZXR1cm4gJzxhcnRpY2xlIGNsYXNzPSJtc2ciPicrdGl0bGUrKHgucmVzcG9uc2VLZXk/cmVzcG9uc2VCdXR0b24oeC5wLHgucmVzcG9uc2VLZXkpOicnKSsoeC5kYXRlPyc8cD4nK2VzYyhuZXcgSW50bC5EYXRlVGltZUZvcm1hdCgnZXMtTVgnLHt0aW1lWm9uZTpjbGluaWNab25lLGRhdGVTdHlsZTonbWVkaXVtJyx0aW1lU3R5bGU6J3Nob3J0J30pLmZvcm1hdChuZXcgRGF0ZSh4LmRhdGUpKSkrJzwvcD4nOicnKSsnPC9hcnRpY2xlPic7CiAgY29uc3QgaT1hY3Rpb25zLnB1c2goeCktMTsKICByZXR1cm4gJzxhcnRpY2xlIGNsYXNzPSJtc2ciIGRhdGEtbXNnPSInK2krJyI+Jyt0aXRsZSsnPHRleHRhcmVhIGFyaWEtbGFiZWw9Ik1lbnNhamUiPicrZXNjKGxvZy5nZXQoeC5wLmlkKyd8Jyt4LmtleSk/Lm1lc3NhZ2V8fHgubWVzc2FnZSkrCiAgICAnPC90ZXh0YXJlYT48ZGl2IGNsYXNzPSJhY3Rpb25zIj48YnV0dG9uIGNsYXNzPSJwcmltYXJ5IiBkYXRhLWFjdD0iYWJyaXIiPkFicmlyIFdoYXRzQXBwPC9idXR0b24+PGJ1dHRvbiBjbGFzcz0ic2Vjb25kYXJ5IiBkYXRhLWFjdD0iZW52aWFkbyI+TWFyY2FyIGVudmlhZG88L2J1dHRvbj4nKwogICAgJzxidXR0b24gY2xhc3M9Indhcm4iIGRhdGEtYWN0PSJvbWl0aWRvIj5PbWl0aXI8L2J1dHRvbj4nKyh4LnJlc3BvbnNlS2V5P3Jlc3BvbnNlQnV0dG9uKHgucCx4LnJlc3BvbnNlS2V5KTonJykrJzwvZGl2PjwvYXJ0aWNsZT4nOwogfTsKIGNvbnN0IHBhbmVsPSh0aXRsZSxjYXJkcyk9Pic8c2VjdGlvbiBjbGFzcz0icGFuZWwiPjxoMj4nK3RpdGxlKyc8L2gyPicrKGNhcmRzLmpvaW4oJycpfHwnPHAgY2xhc3M9ImVtcHR5Ij5TaW4gcmVjb3JkYXRvcmlvcyBwZW5kaWVudGVzLjwvcD4nKSsnPC9zZWN0aW9uPic7CiBhcHAuaW5uZXJIVE1MPSc8bWFpbiBjbGFzcz0iZHYtZm9sbG93dXAiPjxkaXYgY2xhc3M9InRvcCI+PGJ1dHRvbiBjbGFzcz0iYmFjayIgaWQ9ImR2LWJhY2siPuKGkCBJbmljaW88L2J1dHRvbj48aDE+UmVjb3JkYXRvcmlvczwvaDE+PGRpdj4nK2RheShuZXcgRGF0ZSgpKSsnPC9kaXY+PC9kaXY+JysKICAgcGFuZWwoJ0RlbnRpc3RhIFZpYWplcm8gwrcgQ2l0YXMgeSBwYWNpZW50ZXMgYWN0aXZvcycsY2xpbmljLm1hcChyZW5kZXIpKSsKICAgcGFuZWwoJ0NvbnRyb2wgcHJldmVudGl2bycscHJldmVudGlvbi5tYXAocmVuZGVyKSkrCiAgIHBhbmVsKCdBY3R1YWxpemFjacOzbiBkZSBleHBlZGllbnRlcycsdXBkYXRlLm1hcChyZW5kZXIpKSsKICAgcGFuZWwoJ1JldmlzacOzbiBpbnRlcm5hIMK3IFPDqXB0aW1vIG1lcycscmV2aWV3Lm1hcCgoe3Asa2V5fSk9Pic8YXJ0aWNsZSBjbGFzcz0ibXNnIj48aDM+Jytlc2MocC5ub21icmUpKyc8L2gzPjxwPkZvbGlvICcrZXNjKHAuZm9saW8pKwogICAgJyDCtyBTZWlzIGF2aXNvcyBjb25maXJtYWRvcy4gUmV2aXNhIGVsIGV4cGVkaWVudGUgZGlnaXRhbCB5IGxhIGNvbnNlcnZhY2nDs24gZGVsIGbDrXNpY28uPC9wPicrcmVzcG9uc2VCdXR0b24ocCxrZXkpKyc8L2FydGljbGU+JykpKwogICAob3RoZXIubGVuZ3RoP3BhbmVsKCdPdHJvcyByZWNvcmRhdG9yaW9zJyxvdGhlci5tYXAocmVuZGVyKSk6JycpKwogICBwYW5lbCgnQW5uaWUgwrcgQ3Vww7NuIHBhcmEgbWFtw6FzJyxtb3RoZXJzLm1hcCgoe3AsbWVzc2FnZX0saSk9Pic8YXJ0aWNsZSBjbGFzcz0ibXNnIj48aDM+Jytlc2MocC50dXRvcl9ub21icmV8fHAubm9tYnJlKSsnPC9oMz48dGV4dGFyZWEgcmVhZG9ubHkgYXJpYS1sYWJlbD0iSW52aXRhY2nDs24iPicrZXNjKG1lc3NhZ2UpKwogICAgJzwvdGV4dGFyZWE+PGRpdiBjbGFzcz0iYWN0aW9ucyI+PGJ1dHRvbiBkYXRhLWFubmllLW9wZW49IicraSsnIj5BYnJpciBXaGF0c0FwcDwvYnV0dG9uPjxidXR0b24gZGF0YS1hbm5pZS1zZW50PSInK2krJyI+Q29uZmlybWFyIGVudsOtbzwvYnV0dG9uPjwvZGl2PjwvYXJ0aWNsZT4nKSkrCiAgIHBhbmVsKCdBbm5pZSDCtyBJbnZpdGFjacOzbiBkZSBwYXJ0ZXLDrWEgZGVzZGUgbG9zIDE2IGHDsW9zJyx5b3VuZy5tYXAocmVuZGVyKSkrCiAgIHBhbmVsKCdHZW5lcmFjaW9uZXMgwrcgRGVzZGUgbG9zIDE2IGHDsW9zJyxnZW5lcmF0aW9ucy5tYXAocmVuZGVyKSkrJzwvbWFpbj4nOwogJCgnI2R2LWJhY2snKS5vbmNsaWNrPWJhY2s7CiBjb25zdCB3aGF0c2FwcD0ocCxtZXNzYWdlKT0+e3dpbmRvdy5sb2NhdGlvbi5ocmVmPSdodHRwczovL3dhLm1lLycrcGhvbmUocC50ZWxlZm9ubykrJz90ZXh0PScrZW5jb2RlVVJJQ29tcG9uZW50KG1lc3NhZ2UpfTsKIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLWFubmllLW9wZW5dJykuZm9yRWFjaChiPT5iLm9uY2xpY2s9KCk9PnsKICBjb25zdCB7cCxtZXNzYWdlfT1tb3RoZXJzW051bWJlcihiLmRhdGFzZXQuYW5uaWVPcGVuKV07CiAgd2hhdHNhcHAocCxtZXNzYWdlKTsKIH0pOwogZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtYW5uaWUtc2VudF0nKS5mb3JFYWNoKGI9PmIub25jbGljaz1hc3luYygpPT57CiAgaWYoIWNvbmZpcm0oJ8K/WWEgZW52aWFzdGUgbGEgaW52aXRhY2nDs24/JykpcmV0dXJuOwogIGIuZGlzYWJsZWQ9dHJ1ZTsKICB0cnl7YXdhaXQgYXBpMignL2FubmllJywnUE9TVCcse3BhdGllbnRfaWQ6bW90aGVyc1tOdW1iZXIoYi5kYXRhc2V0LmFubmllU2VudCldLnAuaWR9KTthd2FpdCBvcGVuKCl9CiAgY2F0Y2goZSl7YWxlcnQoZS5tZXNzYWdlKTtiLmRpc2FibGVkPWZhbHNlfQogfSk7CiBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCdbZGF0YS1yZXNwb25zZV0nKS5mb3JFYWNoKGI9PmIub25jbGljaz1hc3luYygpPT57CiAgaWYoIWNvbmZpcm0oJ8K/Q29uZmlybWFzIHF1ZSBsYSBmYW1pbGlhIHJlc3BvbmRpw7M/IFNlIGRldGVuZHLDoW4gbG9zIGF2aXNvcyBkZSBlc3RlIHBlcmlvZG8gZGUgYXVzZW5jaWEuJykpcmV0dXJuOwogIGNvbnN0IHtwLGtleX09cmVzcG9uc2VBY3Rpb25zW051bWJlcihiLmRhdGFzZXQucmVzcG9uc2UpXTsKICBiLmRpc2FibGVkPXRydWU7CiAgdHJ5e2F3YWl0IGFwaTIoJy9ldmVudG8nLCdQT1NUJyx7cGF0aWVudF9pZDpwLmlkLGV2ZW50X2tleTprZXksa2luZDonYWN0dWFsaXphY2lvbicsc3RhdHVzOidvbWl0aWRvJyxtZXNzYWdlOidSZXNwdWVzdGEgcmVnaXN0cmFkYSd9KTthd2FpdCBvcGVuKCl9CiAgY2F0Y2goZSl7YWxlcnQoZS5tZXNzYWdlKTtiLmRpc2FibGVkPWZhbHNlfQogfSk7CiBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCdbZGF0YS1tc2ddJykuZm9yRWFjaChlbD0+ZWwucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtYWN0XScpLmZvckVhY2goYj0+Yi5vbmNsaWNrPWFzeW5jKCk9PnsKICBjb25zdCB4PWFjdGlvbnNbTnVtYmVyKGVsLmRhdGFzZXQubXNnKV0sYWN0PWIuZGF0YXNldC5hY3QsdHh0PWVsLnF1ZXJ5U2VsZWN0b3IoJ3RleHRhcmVhJykudmFsdWUudHJpbSgpOwogIGlmKCF0eHQpcmV0dXJuIGFsZXJ0KCdFc2NyaWJlIHVuIG1lbnNhamUnKTsKICBpZihhY3Q9PT0nZW52aWFkbycmJiFjb25maXJtKCfCv0NvbmZpcm1hcyBxdWUgWUEgZW52aWFzdGUgZWwgbWVuc2FqZT8nKSlyZXR1cm47CiAgaWYoYWN0PT09J29taXRpZG8nJiYhY29uZmlybSgnwr9PbWl0aXIgZXN0ZSBtZW5zYWplPycpKXJldHVybjsKICBiLmRpc2FibGVkPXRydWU7CiAgdHJ5ewogICBhd2FpdCBhcGkyKCcvZXZlbnRvJywnUE9TVCcse3BhdGllbnRfaWQ6eC5wLmlkLGV2ZW50X2tleTp4LmtleSxraW5kOngua2luZCxzdGF0dXM6YWN0PT09J2FicmlyJz8nYWJpZXJ0byc6YWN0LG1lc3NhZ2U6dHh0fSk7CiAgIGlmKGFjdD09PSdhYnJpcicpe3doYXRzYXBwKHgucCx0eHQpO2IuZGlzYWJsZWQ9ZmFsc2U7cmV0dXJufQogICBhd2FpdCBvcGVuKCk7CiAgfWNhdGNoKGUpe2FsZXJ0KGUubWVzc2FnZSk7Yi5kaXNhYmxlZD1mYWxzZX0KIH0pKTsKfQpmdW5jdGlvbiBiYWNrKCl7YWN0aXZlPWZhbHNlO2hvbWUoKX0KfSkoKTsK
+/* Dentista Viajero: permisos independientes y revisión manual de mensajes. */
+(()=>{'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clinicZone='America/Mexico_City';
+const day=value=>new Intl.DateTimeFormat('en-CA',{timeZone:clinicZone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+const valid=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;const d=new Date(s+'T12:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s};
+const months=(s,n)=>{if(!valid(s))return '';const d=new Date(s+'T12:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const age=(b,s)=>{if(!valid(b))return null;let y=+s.slice(0,4)- +b.slice(0,4);if(s.slice(5)<b.slice(5))y--;return y};
+const phone=s=>{let v=String(s||'').replace(/\D/g,'');if(v.length===10)v='52'+v;return /^52\d{10}$/.test(v)?v:''};
+const blank=()=>({clinical_permission:'pending',billing_permission:'pending',promo_permission:'pending',permission_method:'',permission_evidence:'',first_contact_enabled:0,first_contact_done:0,preventive_date:'',next_date:'',treatment_review_date:'',appointment_date:'',appointment_time:'',birthday_coupon:''});
+const api2=async(path,method='GET',body)=>{const r=await fetch('/api/seguimiento'+path,{method,credentials:'same-origin',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||'Error');return j};
+let active=false;
+function addButton(){if(active)return;const menu=$('.dv-home .dv-menu');if(!menu||$('#dv-reminders-open'))return;const b=document.createElement('button');b.id='dv-reminders-open';b.type='button';b.textContent='✉ WhatsApp · Recordatorios';b.style.cssText='grid-column:1/-1;width:100%;min-height:66px;border:0;border-radius:20px;background:linear-gradient(110deg,#09aa60,#067b43);color:white;font-weight:800;font-size:clamp(16px,4vw,23px)';b.onclick=open;menu.append(b)}
+new MutationObserver(addButton).observe($('#app')||document.body,{subtree:true,childList:true});addButton();
+const promotion={annie_joven:'Annie · Invitación de partería',generaciones:'Generaciones · Tu opinión'};
+const isFemale=p=>/^(f|femenino|femenina|mujer)$/i.test(String(p.sexo||'').trim());
+const latest=(...dates)=>dates.filter(valid).sort().at(-1);
+const eventDay=e=>{
+ const value=String(e.updated_at||e.created_at).replace(' ','T');
+ const date=new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(value)?value:value+'Z');
+ return Number.isFinite(+date)?day(date):'';
+};
+
+function buildQueues(people,rows,events,annie,updates,appointments,clock,attendance=[]){
+ const now=day(clock), state=new Map(rows.map(r=>[r.patient_id,r]));
+ const log=new Map(events.map(e=>[e.patient_id+'|'+e.event_key,e]));
+ const updatesByPatient=Map.groupBy(updates,e=>e.patient_id);
+ const clinic=[], prevention=[], update=[], review=[], mothers=[], young=[], generations=[], other=[];
+ const sent=new Set(annie.map(e=>e.phone));
+ const byId=new Map(people.map(p=>[p.id,p]));
+ const scheduled=new Set();
+ const attended=new Map(attendance.map(a=>[a.patient_id,a.inicio]));
+ const canMessage=(p,c)=>phone(p.telefono)&&c.clinical_permission==='yes';
+ const add=(queue,p,kind,label,key,message,date='',send=true)=>{
+  if(send&&['enviado','omitido'].includes(log.get(p.id+'|'+key)?.status))return;
+  queue.push({p,kind,label,key,message,date,send});
+ };
+ const localDateTime=at=>new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(at));
+ for(const a of appointments){
+  const p=byId.get(a.patient_id);
+  if(p?.archivado)continue;
+  if(p)scheduled.add(p.id);
+  const canSend=p&&a.permiso&&canMessage(p,state.get(p.id)||blank());
+  const patient=p||{id:'',nombre:a.nombre};
+  add(clinic,patient,'cita','Cita programada','agenda:'+a.id+':'+a.inicio,
+    'Hola. Te saludamos de Dentista Viajero. Te recordamos la cita de '+patient.nombre+' el '+localDateTime(a.inicio)+'. ¿Nos confirmas asistencia?',a.inicio,Boolean(canSend));
+ }
+ for(const p of people){
+  if(p.archivado)continue;
+  const c=state.get(p.id)||blank(), first=(p.nombre||'').trim().split(/\s+/)[0]||'paciente';
+  const tutor=p.tutor_nombre?.trim()||'familia', years=age(p.fecha_nacimiento,now);
+  const clinical=canMessage(p,c), promotional=phone(p.telefono)&&c.promo_permission==='yes';
+  const manualAt=valid(c.appointment_date)&&c.appointment_time?c.appointment_date+'T'+c.appointment_time+':00-06:00':'';
+  const manualUpcoming=Boolean(manualAt&&Date.parse(manualAt)>=+clock);
+  if(manualUpcoming&&!scheduled.has(p.id)){
+   add(clinic,p,'cita','Cita programada','cita:'+c.appointment_date+'T'+c.appointment_time,
+    'Hola, '+tutor+'. Te recordamos la cita de '+first+' el '+localDateTime(manualAt)+'. ¿Nos confirmas asistencia?',new Date(manualAt).toISOString(),Boolean(clinical));
+  }
+  const hasAppointment=scheduled.has(p.id)||manualUpcoming;
+  const active=p.tratamiento_activo||['activo','en_tratamiento','operatoria','ortopedia'].includes(String(p.estado||'').trim().toLowerCase());
+  const treatmentDue=valid(c.treatment_review_date)&&c.treatment_review_date<=now;
+  if(!hasAppointment&&(active||treatmentDue)){
+   add(clinic,p,'tratamiento',active?'Paciente activo · seguimiento':'Revisión de tratamiento',
+    'trat:'+(treatmentDue?c.treatment_review_date:now),
+    'Hola, '+tutor+'. Te saludamos de Dentista Viajero. ¿Desean agendar una revisión de seguimiento para '+first+'?', '',
+    Boolean(clinical&&treatmentDue));
+  }
+  const preventive=latest(c.preventive_date,p.ultima_prevencion_real);
+  const due=preventive&&valid(c.next_date)&&c.next_date>preventive?c.next_date:
+    preventive&&years!==null&&years>=0?months(preventive,years<6?3:6):'';
+  if(!hasAppointment&&clinical&&due&&due<=now){
+   add(prevention,p,'preventivo','Control preventivo','prev:'+due,
+    'Hola, '+tutor+'. Te saludamos de Dentista Viajero Odontopediatra. Es momento de programar la revisión preventiva de '+first+'. ¿Deseas que acordemos una fecha?',due);
+  }
+  const attendedAt=attended.get(p.id);
+  const absence=latest(attendedAt?day(attendedAt):'',p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10),preventive);
+  if(!hasAppointment&&p.historia_revisada!=='yes'&&absence&&months(absence,3)<now){
+   const prefix='actualizacion:'+absence+':';
+   const prior=(updatesByPatient.get(p.id)||[]).filter(e=>
+    e.event_key.startsWith(prefix)||(/^actualizacion:\d+$/.test(e.event_key)&&eventDay(e)>absence));
+   if(!prior.some(e=>e.status==='omitido')){
+    const sentDays=[...new Set(prior.filter(e=>e.status==='enviado').map(eventDay).filter(valid))].sort();
+    const cycles=[];
+    for(const date of sentDays)if(!cycles.length||date>=months(cycles.at(-1),1))cycles.push(date);
+    const next=cycles.length?months(cycles.at(-1),1):now;
+    const responseKey=prefix+'respuesta';
+    if(cycles.length>=6&&next<=now)review.push({p,key:responseKey,date:next});
+    if(cycles.length&&next>now)update.push({p,label:'En espera de respuesta',date:'',send:false,responseKey});
+    if(cycles.length<6&&next<=now&&clinical){
+     const key=prefix+cycles.length;
+     add(update,p,'actualizacion','Actualizar expediente · '+(cycles.length+1)+' de 6',key,
+      '¡Hola! Soy Pippo, de Dentista Viajero. Nos gustaría actualizar el expediente dental de '+first+' y saber cómo va su sonrisa. ¿Nos ayudan a ponernos al día? Si ya tienen cita o prefieren dejar de recibir avisos, avísennos.',next);
+     if(update.at(-1)?.key===key&&update.at(-1)?.p.id===p.id)update.at(-1).responseKey=responseKey;
+    }
+   }
+  }
+  if(promotional){
+   const tel=phone(p.telefono);
+   if(/^(madre|mam[aá])$/i.test(String(p.tutor_parentesco||'').trim())&&!sent.has(tel)){
+    sent.add(tel);
+    mothers.push({p,message:'¡Hola, mamá! Soy Pippo. Por formar parte de Dentista Viajero, tienes un cupón de $200 de descuento en tu consulta de partería o masaje con Annie Arenas. Agenda en https://wa.me/522292111554. ¡También mereces cuidarte!'});
+   }
+   if(years!==null&&years>=16){
+    const eligible=months(p.fecha_nacimiento,16*12);
+    if(isFemale(p))add(young,p,'annie_joven',promotion.annie_joven,'annie_joven:v1',
+     'Hola, '+first+'. Soy Pippo, de Dentista Viajero. Queremos compartir contigo una invitación para conocer los servicios de partería de Annie Arenas. Si te interesa, puedes escribirle a https://wa.me/522292111554.',eligible);
+    add(generations,p,'generaciones',promotion.generaciones,'generaciones:v1',
+     '¡Hola, '+first+'! Soy Pippo, de Odontología Divertida. Nos da mucho gusto saber que quienes nos visitaban de pequeños ya son adolescentes o adultos. Nos encantaría conocer tu opinión sobre tu experiencia con nosotros. Si te apetece, déjanos una opinión en nuestra página o escríbenos por aquí. ¡Gracias por crecer con nosotros!',eligible);
+   }
+   if(valid(p.fecha_nacimiento)&&p.fecha_nacimiento.slice(5)===now.slice(5))add(other,p,'cumple','Cumpleaños','cumple:'+now.slice(0,4),
+     '¡Feliz cumpleaños, '+first+'! Te saluda Dentista Viajero. '+(c.birthday_coupon||'Te deseamos un excelente día.'));
+  }
+  if(phone(p.telefono)&&c.first_contact_enabled&&!c.first_contact_done&&['clinical_permission','billing_permission','promo_permission'].every(k=>c[k]==='pending')){
+   add(other,p,'primer_contacto','Solicitar autorización','contacto:inicial',
+    'Buen día. Le saludamos de Dentista Viajero Odontopediatra. ¿Desea recibir por WhatsApp avisos de próximas revisiones dentales? Si está de acuerdo, responda SÍ; si no desea recibirlos, responda NO. Gracias.');
+  }
+ }
+ clinic.sort((a,b)=>Number(b.kind==='cita')-Number(a.kind==='cita')||a.date.localeCompare(b.date)||a.p.nombre.localeCompare(b.p.nombre,'es'));
+ for(const queue of [prevention,update,review,young,generations])queue.sort((a,b)=>a.date.localeCompare(b.date));
+ return {clinic,prevention,update,review,mothers,young,generations,other,log};
+}
+
+async function open(){
+ window.dvNav?.enter('reminders',open);
+ active=true;
+ const app=$('#app');
+ app.innerHTML='<main class="dv-followup"><h2>Cargando…</h2></main>';
+ let queues;
+ try{
+  const [people,{rows,events,annie=[],updates=[],appointments=[],attendance=[]}]=await Promise.all([api('patients'),api2('')]);
+  queues=buildQueues(people,rows,events,annie,updates,appointments,new Date(),attendance);
+ }catch(e){
+  app.innerHTML='<main class="dv-followup"><h2>Error de seguimiento</h2><p>'+esc(e.message)+'</p><button id="dv-back">Volver</button></main>';
+  $('#dv-back').onclick=back;
+  return;
+ }
+ const actions=[], responseActions=[];
+ const {clinic,prevention,update,review,mothers,young,generations,other,log}=queues;
+ const responseButton=(p,key)=>{
+  const i=responseActions.push({p,key})-1;
+  return '<button class="secondary" data-response="'+i+'">Registrar respuesta</button>';
+ };
+ const render=(x)=>{
+  const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
+  if(!x.send)return '<article class="msg">'+title+(x.responseKey?responseButton(x.p,x.responseKey):'')+(x.date?'<p>'+esc(new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(x.date)))+'</p>':'')+'</article>';
+  const i=actions.push(x)-1;
+  return '<article class="msg" data-msg="'+i+'">'+title+'<textarea aria-label="Mensaje">'+esc(log.get(x.p.id+'|'+x.key)?.message||x.message)+
+    '</textarea><div class="actions"><button class="primary" data-act="abrir">Abrir WhatsApp</button><button class="secondary" data-act="enviado">Marcar enviado</button>'+
+    '<button class="warn" data-act="omitido">Omitir</button>'+(x.responseKey?responseButton(x.p,x.responseKey):'')+'</div></article>';
+ };
+ const panel=(title,cards)=>'<section class="panel"><h2>'+title+'</h2>'+(cards.join('')||'<p class="empty">Sin recordatorios pendientes.</p>')+'</section>';
+ app.innerHTML='<main class="dv-followup"><div class="top"><button class="back" id="dv-back">← Inicio</button><h1>Recordatorios</h1><div>'+day(new Date())+'</div></div>'+
+   panel('Dentista Viajero · Citas y pacientes activos',clinic.map(render))+
+   panel('Control preventivo',prevention.map(render))+
+   panel('Actualización de expedientes',update.map(render))+
+   panel('Revisión interna · Séptimo mes',review.map(({p,key})=>'<article class="msg"><h3>'+esc(p.nombre)+'</h3><p>Folio '+esc(p.folio)+
+    ' · Seis avisos confirmados. Revisa el expediente digital y la conservación del físico.</p>'+responseButton(p,key)+'</article>'))+
+   (other.length?panel('Otros recordatorios',other.map(render)):'')+
+   panel('Annie · Cupón para mamás',mothers.map(({p,message},i)=>'<article class="msg"><h3>'+esc(p.tutor_nombre||p.nombre)+'</h3><textarea readonly aria-label="Invitación">'+esc(message)+
+    '</textarea><div class="actions"><button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>'))+
+   panel('Annie · Invitación de partería desde los 16 años',young.map(render))+
+   panel('Generaciones · Desde los 16 años',generations.map(render))+'</main>';
+ $('#dv-back').onclick=back;
+ const whatsapp=(p,message)=>{window.location.href='https://wa.me/'+phone(p.telefono)+'?text='+encodeURIComponent(message)};
+ document.querySelectorAll('[data-annie-open]').forEach(b=>b.onclick=()=>{
+  const {p,message}=mothers[Number(b.dataset.annieOpen)];
+  whatsapp(p,message);
+ });
+ document.querySelectorAll('[data-annie-sent]').forEach(b=>b.onclick=async()=>{
+  if(!confirm('¿Ya enviaste la invitación?'))return;
+  b.disabled=true;
+  try{await api2('/annie','POST',{patient_id:mothers[Number(b.dataset.annieSent)].p.id});await open()}
+  catch(e){alert(e.message);b.disabled=false}
+ });
+ document.querySelectorAll('[data-response]').forEach(b=>b.onclick=async()=>{
+  if(!confirm('¿Confirmas que la familia respondió? Se detendrán los avisos de este periodo de ausencia.'))return;
+  const {p,key}=responseActions[Number(b.dataset.response)];
+  b.disabled=true;
+  try{await api2('/evento','POST',{patient_id:p.id,event_key:key,kind:'actualizacion',status:'omitido',message:'Respuesta registrada'});await open()}
+  catch(e){alert(e.message);b.disabled=false}
+ });
+ document.querySelectorAll('[data-msg]').forEach(el=>el.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
+  const x=actions[Number(el.dataset.msg)],act=b.dataset.act,txt=el.querySelector('textarea').value.trim();
+  if(!txt)return alert('Escribe un mensaje');
+  if(act==='enviado'&&!confirm('¿Confirmas que YA enviaste el mensaje?'))return;
+  if(act==='omitido'&&!confirm('¿Omitir este mensaje?'))return;
+  b.disabled=true;
+  try{
+   await api2('/evento','POST',{patient_id:x.p.id,event_key:x.key,kind:x.kind,status:act==='abrir'?'abierto':act,message:txt});
+   if(act==='abrir'){whatsapp(x.p,txt);b.disabled=false;return}
+   await open();
+  }catch(e){alert(e.message);b.disabled=false}
+ }));
+}
+function back(){active=false;home()}
+})();
