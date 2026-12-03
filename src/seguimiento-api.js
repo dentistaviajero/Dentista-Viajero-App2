@@ -4,6 +4,17 @@ const E=(v,s=400)=>J({error:v},s);
 const keys=['preventive_date','next_date','treatment_review_date','appointment_date','appointment_time','birthday_coupon'];
 const promoKinds=['cumple','annie_joven','generaciones'];
 const clinicDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function annieDue(sentAt,today){
+ if(!sentAt)return true;
+ const sent=new Date(String(sentAt).replace(' ','T')+'Z');
+ if(!Number.isFinite(+sent))return false;
+ const sentDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(sent);
+ const [year,month,date]=sentDay.split('-').map(Number);
+ const due=new Date(Date.UTC(year,month-1+6,1));
+ const end=new Date(Date.UTC(due.getUTCFullYear(),due.getUTCMonth()+1,0)).getUTCDate();
+ due.setUTCDate(Math.min(date,end));
+ return due.toISOString().slice(0,10)<=today;
+}
 const statuses=['yes','pending','no'];
 const date=s=>s===''||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T12:00:00')));
 const time=s=>s===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
@@ -15,12 +26,15 @@ export async function seguimientoAPI(req,env){
  if(!row||row.archivado||row.promo_permission!=='yes'||!/^(madre|mam[aá])$/i.test(String(row.tutor_parentesco||'').trim()))return E('Falta autorización o parentesco materno',403);
  let tel=String(row.telefono||'').replace(/\D/g,'');if(tel.length===10)tel='52'+tel;if(!/^52\d{10}$/.test(tel))return E('Teléfono inválido');
  await db.prepare('CREATE TABLE IF NOT EXISTS dv2_annie_sent (phone TEXT PRIMARY KEY, sent_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
- await db.prepare('INSERT OR IGNORE INTO dv2_annie_sent(phone) VALUES(?)').bind(tel).run();return J({ok:true});
+ const previous=await db.prepare('SELECT sent_at FROM dv2_annie_sent WHERE phone=?').bind(tel).first();
+ if(!annieDue(previous?.sent_at,clinicDay()))return J({ok:true});
+ await db.prepare(`INSERT INTO dv2_annie_sent(phone) VALUES (?) ON CONFLICT(phone) DO UPDATE SET sent_at=CURRENT_TIMESTAMP WHERE dv2_annie_sent.sent_at=?`).bind(tel,previous?.sent_at??null).run();
+ return J({ok:true});
  }
  if(p==='/api/seguimiento'&&m==='GET'){
   const rows=(await db.prepare('SELECT * FROM dv2_followup').all()).results;
   const events=(await db.prepare("SELECT patient_id,event_key,status,message FROM dv2_followup_events WHERE kind IN ('cita','tratamiento','preventivo','primer_contacto','cumple','annie_joven','generaciones','actualizacion') ORDER BY created_at DESC").all()).results;
-  await db.prepare('CREATE TABLE IF NOT EXISTS dv2_annie_sent (phone TEXT PRIMARY KEY, sent_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();const annie=(await db.prepare('SELECT phone FROM dv2_annie_sent').all()).results;const updates=(await db.prepare("SELECT * FROM dv2_followup_events WHERE kind='actualizacion'").all()).results;const hasAgenda=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dv_appointments'").first();
+  await db.prepare('CREATE TABLE IF NOT EXISTS dv2_annie_sent (phone TEXT PRIMARY KEY, sent_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();const today=clinicDay();const annie=(await db.prepare('SELECT phone,sent_at FROM dv2_annie_sent').all()).results.filter(row=>!annieDue(row.sent_at,today)).map(({phone})=>({phone}));const updates=(await db.prepare("SELECT * FROM dv2_followup_events WHERE kind='actualizacion'").all()).results;const hasAgenda=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dv_appointments'").first();
   const appointments=hasAgenda?(await db.prepare("SELECT id,patient_id,nombre,inicio,permiso FROM dv_appointments WHERE estado='pendiente' AND inicio>=? ORDER BY inicio").bind(new Date().toISOString()).all()).results:[];
   const attendance=hasAgenda?(await db.prepare("SELECT patient_id,MAX(inicio) AS inicio FROM dv_appointments WHERE estado='atendida' AND patient_id IS NOT NULL AND inicio<=? GROUP BY patient_id").bind(new Date().toISOString()).all()).results:[];
   return J({rows,events,annie,updates,appointments,attendance});
