@@ -16,7 +16,7 @@ function layout(){
  app.innerHTML=`<main class="es-app"><div class="es-head"><button id="es-back" class="es-back">←</button><div class="es-brand"><span>Dentista</span> Viajero <small>Clínica</small></div><div class="es-title">🏫 Escuelas <small>Salud Bucal Escolar</small></div></div>
  <div class="es-grid"><aside class="es-schools"><h2>🏫 Escuelas registradas</h2><div class="es-row"><input id="es-find" placeholder="Buscar escuela…">${button('+ Nueva escuela','es-new','green')}</div><div class="es-row">${button('Importar JSON','es-import')} ${button('Estadísticas generales','es-global')} ${button(showArchived?'Ver activos':'Ver archivados','es-archived')}</div><div id="es-list"></div></aside>
  <section class="es-work"><div id="es-main"></div></section></div><div id="es-message" role="status"></div></main>`;
- get('es-back').onclick=()=>go('home');get('es-new').onclick=newSchool;get('es-import').onclick=importDialog;get('es-global').onclick=globalReport;get('es-archived').onclick=async()=>{showArchived=!showArchived;school=null;await refresh()};get('es-find').oninput=renderSchools;renderSchools();renderMain();
+ get('es-back').onclick=()=>go('home');get('es-new').onclick=newSchool;get('es-import').onclick=importDialog;get('es-global').onclick=()=>globalReport();get('es-archived').onclick=async()=>{showArchived=!showArchived;school=null;await refresh()};get('es-find').oninput=renderSchools;renderSchools();renderMain();
 }
 
 function importDialog(){
@@ -61,7 +61,50 @@ function importDialog(){
  document.body.append(dialog);dialog.showModal();
 }
 
-async function globalReport(){
+
+function drawSchoolChart(canvas,list,counts,scope){
+ const ctx=canvas.getContext('2d');
+ const width=1200, bars=counts.filter(row=>row.initial>0);
+ const height=Math.max(480,250+bars.length*43);
+ canvas.width=width;canvas.height=height;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+ const write=(text,x,y,size=22,color='#163447',max=undefined)=>{
+  ctx.font=size+'px system-ui,sans-serif';ctx.fillStyle=color;
+  if(max===undefined)ctx.fillText(text,x,y);else ctx.fillText(text,x,y,max);
+ };
+ write('Dentista Viajero · Estadísticas escolares',40,60,36);
+ write(scope,40,98,21,'#486171',1120);
+ write('Evaluaciones con caries',40,157,26);
+ write('Hallazgos: iniciales y pendientes',440,157,26);
+ if(!list.length){write('Sin evaluaciones para los filtros seleccionados.',40,226,23);return}
+ const caries=list.filter(r=>r.caries>0).length;
+ const palette=['#087c83','#f4b344'];
+ let angle=-Math.PI/2;
+ for(const [i,n] of [caries,list.length-caries].entries()){
+  if(!n)continue;
+  const end=angle+n/list.length*2*Math.PI;
+  ctx.beginPath();ctx.moveTo(194,278);ctx.arc(194,278,94,angle,end);ctx.closePath();
+  ctx.fillStyle=palette[i];ctx.fill();angle=end;
+ }
+ ctx.beginPath();ctx.arc(194,278,58,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();
+ ctx.textAlign='center';write(percent(caries,list.length),194,286,26);ctx.textAlign='left';
+ for(const [i,[label,n]] of [['Con caries',caries],['Sin caries',list.length-caries]].entries()){
+  const y=405+i*35;
+  ctx.fillStyle=palette[i];ctx.fillRect(40,y-19,19,19);write(label+': '+n,73,y,22);
+ }
+ ctx.fillStyle='#b7dedf';ctx.fillRect(440,174,18,13);write('Iniciales',467,186,17);
+ ctx.fillStyle='#087c83';ctx.fillRect(565,174,18,13);write('Pendientes',592,186,17);
+ const max=Math.max(1,...bars.map(r=>r.initial));
+ if(!bars.length)write('Sin otros hallazgos registrados.',440,216,21);
+ for(const [i,r] of bars.entries()){
+  const y=221+i*43;
+  write(r.label,440,y+16,17,'#163447',290);
+  ctx.fillStyle='#b7dedf';ctx.fillRect(748,y,325*r.initial/max,22);
+  ctx.fillStyle='#087c83';ctx.fillRect(748,y+6,325*r.pending/max,10);
+  write(r.initial+' / '+r.pending,1090,y+16,17);
+ }
+}
+async function globalReport(selection={}){
  const root=get('es-main');root.textContent='Calculando estadísticas…';
  try{
   const rows=await req('estadisticas');
@@ -69,15 +112,39 @@ async function globalReport(){
   const fields=[['plantel','Plantel'],['municipio','Municipio'],['zona','Zona'],['nivel','Nivel'],['sostenimiento','Sostenimiento'],['grado','Grado'],['grupo','Grupo'],['ciclo','Ciclo']];
   const dimensions=r=>({...r,ciclo:r.ciclo||r.fecha_evaluacion?.slice(0,4)||'Sin especificar'});
   const data=rows.map(dimensions);
-  root.innerHTML='<div class="es-card"><h2>Estadísticas generales</h2><div class="es-row es-wrap">'+fields.map(([k,label])=>'<label>'+label+'<select data-stat="'+k+'"><option value="">Todos</option>'+[...new Set(data.map(r=>r[k]).filter(Boolean))].sort().map(v=>'<option value="'+H(v)+'">'+H(v)+'</option>').join('')+'</select></label>').join('')+'</div><div id="es-global-data"></div>'+button('Imprimir estadísticas','es-global-print')+'</div>';
+  root.innerHTML='<div class="es-card"><h2>Estadísticas generales</h2><div class="es-row es-wrap">'+fields.map(([k,label])=>'<label>'+label+'<select data-stat="'+k+'"><option value="">Todos</option>'+[...new Set(data.map(r=>r[k]).filter(Boolean))].sort().map(v=>'<option value="'+H(v)+'">'+H(v)+'</option>').join('')+'</select></label>').join('')+'</div><div class="es-row es-wrap">'+button('Actualizar datos','es-global-refresh')+button('Proyectar gráfica','es-global-project')+button('Descargar gráfica PNG','es-global-png')+'</div><canvas id="es-global-chart" role="img" aria-label="Gráficas de caries y de hallazgos escolares. La tabla inferior contiene los valores." style="display:block;width:100%;height:auto;margin:12px 0;border:1px solid #c5dce6;border-radius:8px"></canvas><div id="es-global-data"></div>'+button('Imprimir estadísticas','es-global-print')+'</div>';
   const filters=[...root.querySelectorAll('[data-stat]')],results=get('es-global-data');
+  const canvas=get('es-global-chart');
+  for(const input of filters)if(selection[input.dataset.stat])input.value=selection[input.dataset.stat];
   const draw=()=>{
    const list=data.filter(row=>filters.every(input=>!input.value||input.value===row[input.dataset.stat]));
    const totals=list.reduce((sum,x)=>sum+x.caries,0),pending=list.reduce((sum,x)=>sum+Math.max(0,x.caries-x.caries_resueltas),0);
+   const counts=opts.map(k=>({label:labels[k],initial:list.filter(x=>parse(x.hallazgos).includes(k)).length,pending:list.filter(x=>parse(x.hallazgos).includes(k)&&!parse(x.hallazgos_resueltos).includes(k)).length}));
+   const scope=filters.filter(x=>x.value).map(x=>fields.find(([k])=>k===x.dataset.stat)[1]+': '+x.value).join(' · ')||'Todos los planteles y grupos';
+   drawSchoolChart(canvas,list,counts,scope+' · '+list.length+' evaluaciones');
    const statuses=Object.entries({escuela:'Escuela',consultorio_propio:'Consultorio propio',consultorio_externo:'Otro consultorio',no_acepta:'No acepta'});
-   results.innerHTML='<p><b>'+list.length+'</b> evaluaciones · <b>'+totals+'</b> dientes con caries al evaluar · <b>'+pending+'</b> pendientes · <b>'+percent(list.filter(x=>x.caries>0).length,list.length)+'</b> de evaluaciones con caries</p><table><thead><tr><th>Hallazgo</th><th>Inicial</th><th>Pendiente</th></tr></thead><tbody>'+opts.map(k=>'<tr><td>'+H(labels[k])+'</td><td>'+list.filter(x=>parse(x.hallazgos).includes(k)).length+'</td><td>'+list.filter(x=>parse(x.hallazgos).includes(k)&&!parse(x.hallazgos_resueltos).includes(k)).length+'</td></tr>').join('')+'</tbody></table><p>'+statuses.map(([k,n])=>H(n)+': '+list.filter(r=>r.seguimiento===k).length).join(' · ')+'</p>';
+   results.innerHTML='<p><b>'+list.length+'</b> evaluaciones · <b>'+totals+'</b> dientes con caries al evaluar · <b>'+pending+'</b> pendientes · <b>'+percent(list.filter(x=>x.caries>0).length,list.length)+'</b> de evaluaciones con caries</p><table><thead><tr><th>Hallazgo</th><th>Inicial</th><th>Pendiente</th></tr></thead><tbody>'+counts.map(r=>'<tr><td>'+H(r.label)+'</td><td>'+r.initial+'</td><td>'+r.pending+'</td></tr>').join('')+'</tbody></table><p>'+statuses.map(([k,n])=>H(n)+': '+list.filter(r=>r.seguimiento===k).length).join(' · ')+'</p>';
   };
   filters.forEach(x=>x.onchange=draw);draw();
+  get('es-global-refresh').onclick=()=>globalReport(Object.fromEntries(filters.map(x=>[x.dataset.stat,x.value])));
+  get('es-global-png').onclick=()=>canvas.toBlob(blob=>{
+   if(!blob){msg('No se pudo preparar la imagen');return}
+   const href=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=href;a.download='estadisticas-escolares.png';a.click();
+   setTimeout(()=>URL.revokeObjectURL(href),1000);
+  },'image/png');
+  get('es-global-project').onclick=()=>{
+   const dialog=document.createElement('dialog');
+   dialog.style.cssText='width:min(96vw,1400px);max-width:96vw;max-height:94vh;padding:12px;background:#fff';
+   dialog.innerHTML='<form method="dialog"><button>Cerrar proyección</button></form>';
+   const large=document.createElement('canvas');
+   large.width=canvas.width;large.height=canvas.height;
+   large.style.cssText='display:block;max-width:100%;max-height:83vh;margin:auto;object-fit:contain';
+   large.setAttribute('role','img');large.setAttribute('aria-label',canvas.getAttribute('aria-label'));
+   large.getContext('2d').drawImage(canvas,0,0);
+   dialog.append(large);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   root.append(dialog);dialog.showModal();
+  };
   get('es-global-print').onclick=()=>printDoc('Estadísticas escolares',filters.filter(x=>x.value).map(x=>'<p>'+H(fields.find(([k])=>k===x.dataset.stat)[1])+': '+H(x.value)+'</p>').join('')+results.innerHTML,true);
  }catch(e){root.textContent=e.message}
 }
