@@ -161,7 +161,7 @@ async function open(){
   return '<button class="secondary" data-response="'+i+'">Registrar respuesta</button>';
  };
  const imageButton=kind=>reminderImages[kind]?
-  '<button type="button" class="secondary" data-image="'+kind+'">Compartir imagen y texto</button>':'';
+  '<button type="button" class="secondary" data-image="'+kind+'">Compartir imagen</button>':'';
  const render=(x)=>{
   const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
   if(!x.send&&x.reason)return '<article class="msg">'+title+
@@ -202,10 +202,8 @@ async function open(){
    const canShare=Boolean(file&&navigator.canShare?.({files:[file]}));
    if(!canShare)b.textContent='Descargar imagen';
    b.onclick=async()=>{
-    const text=b.closest('article').querySelector('textarea').value.trim();
-    if(!text)return alert('Escribe un mensaje');
     if(canShare){
-     try{await navigator.share({files:[file],text});return}
+     try{await navigator.share({files:[file]});return}
      catch(e){if(e.name==='AbortError')return}
     }
     const a=document.createElement('a');
