@@ -16,7 +16,8 @@ const reminderImages={
  actualizacion:'/campanas/actualizacion-expediente.png',
  annie_mama:'/campanas/cupon-annie.jpg'
 };
-const promotion={annie_joven:'Annie · Invitación de partería',generaciones:'Generaciones · Tu opinión'};
+const normalize=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().toLowerCase().replace(/\s+/g,' ');
+const excluded=p=>p.archivado||p.perfil_prueba==='yes';
 const isFemale=p=>/^(f|femenino|femenina|mujer)$/i.test(String(p.sexo||'').trim());
 const latest=(...dates)=>dates.filter(valid).sort().at(-1);
 const eventDay=e=>{
@@ -29,14 +30,21 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
  const now=day(clock), state=new Map(rows.map(r=>[r.patient_id,r]));
  const log=new Map(events.map(e=>[e.patient_id+'|'+e.event_key,e]));
  const updatesByPatient=Map.groupBy(updates,e=>e.patient_id);
- const clinic=[], prevention=[], update=[], review=[], mothers=[], young=[], generations=[], other=[];
+ const clinic=[], prevention=[], update=[], review=[], mothers=[], generations=[], other=[];
  const sent=new Set(annie.map(e=>e.phone));
  const byId=new Map(people.map(p=>[p.id,p]));
+ const matchKey=(name,tel)=>normalize(name)+'|'+phone(tel);
+ const possible=new Map();
+ for(const p of people){
+  if(!phone(p.telefono)||!normalize(p.nombre))continue;
+  const key=matchKey(p.nombre,p.telefono);
+  possible.set(key,possible.has(key)?null:p);
+ }
  const scheduled=new Set();
  const attended=new Map(attendance.map(a=>[a.patient_id,a.inicio]));
  const canMessage=(p,c)=>phone(p.telefono)&&c.clinical_permission==='yes';
  const add=(queue,p,kind,label,key,message,date='',send=true,reason='')=>{
-  if(send&&['enviado','omitido'].includes(log.get(p.id+'|'+key)?.status))return;
+  if(['enviado','omitido'].includes(log.get(p.id+'|'+key)?.status))return;
   queue.push({p,kind,label,key,message,date,send,reason});
  };
  const clinicalBlock=(p,c)=>{
@@ -46,29 +54,34 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
  };
  const localDateTime=at=>new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(at));
  for(const a of appointments){
-  const p=byId.get(a.patient_id);
-  if(p?.archivado)continue;
-  if(p)scheduled.add(p.id);
-  const reason=!p?'Vincula esta cita a un expediente desde Agenda.':clinicalBlock(p,state.get(p.id)||blank())||(!a.permiso?'Confirma el permiso de recordatorio en Agenda.':'');
-  const patient=p||{id:'',nombre:a.nombre};
+  if(normalize(a.nombre)==='foro nomada')continue;
+  const patient=a.patient_id?byId.get(a.patient_id):
+    a.source==='app'&&phone(a.telefono)?possible.get(matchKey(a.nombre,a.telefono)):null;
+  if(!patient||excluded(patient))continue;
+  scheduled.add(patient.id);
+  const reason=clinicalBlock(patient,state.get(patient.id)||blank())||(!a.permiso?'Confirma el permiso de recordatorio en Agenda.':'');
+  const greeting=patient.tutor_nombre?.trim()?'¡Hola, '+patient.tutor_nombre.trim()+'!':'¡Hola!';
   add(clinic,patient,'cita','Cita programada','agenda:'+a.id+':'+a.inicio,
-    '¡Hola! Te recordamos que '+patient.nombre+' tiene cita con Dentista Viajero el '+localDateTime(a.inicio)+'. ¿Nos confirmas su asistencia?',a.inicio,!reason,reason);
+    greeting+' Te recordamos que '+patient.nombre+' tiene cita con Dentista Viajero el '+localDateTime(a.inicio)+'. ¿Nos confirmas su asistencia?',a.inicio,!reason,reason);
  }
  for(const p of people){
-  if(p.archivado)continue;
+  if(excluded(p))continue;
   const c=state.get(p.id)||blank(), first=(p.nombre||'').trim().split(/\s+/)[0]||'paciente';
   const tutor=p.tutor_nombre?.trim()||'familia', years=age(p.fecha_nacimiento,now);
+  const greeting=p.tutor_nombre?.trim()?'¡Hola, '+p.tutor_nombre.trim()+'!':'¡Hola!';
   const clinical=canMessage(p,c), promotional=phone(p.telefono)&&c.promo_permission==='yes';
   const manualAt=valid(c.appointment_date)&&c.appointment_time?c.appointment_date+'T'+c.appointment_time+':00-06:00':'';
   const manualUpcoming=Boolean(manualAt&&Date.parse(manualAt)>=+clock);
   if(manualUpcoming&&!scheduled.has(p.id)){
    add(clinic,p,'cita','Cita programada','cita:'+c.appointment_date+'T'+c.appointment_time,
-    '¡Hola! Te recordamos que '+first+' tiene cita con Dentista Viajero el '+localDateTime(manualAt)+'. ¿Nos confirmas su asistencia?',new Date(manualAt).toISOString(),Boolean(clinical),clinicalBlock(p,c));
+    greeting+' Te recordamos que '+first+' tiene cita con Dentista Viajero el '+localDateTime(manualAt)+'. ¿Nos confirmas su asistencia?',new Date(manualAt).toISOString(),Boolean(clinical),clinicalBlock(p,c));
   }
   const hasAppointment=scheduled.has(p.id)||manualUpcoming;
-  const active=p.tratamiento_activo||['activo','en_tratamiento','operatoria','ortopedia'].includes(String(p.estado||'').trim().toLowerCase());
+  const patientState=normalize(p.estado).replace(/\s+/g,'_');
+  const absent=['ausente','pendiente_regresar','pendiente_de_regresar'].includes(patientState);
+  const active=p.tratamiento_activo||['activo','en_tratamiento','operatoria','ortopedia'].includes(patientState);
   const treatmentDue=valid(c.treatment_review_date)&&c.treatment_review_date<=now;
-  if(!hasAppointment&&(active||treatmentDue)){
+  if(!hasAppointment&&!absent&&(active||treatmentDue)){
    add(clinic,p,'tratamiento',active?'Paciente activo · seguimiento':'Revisión de tratamiento',
     'trat:'+(treatmentDue?c.treatment_review_date:'activo:'+(latest(p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10))||'sin-fecha')),
     'Hola, '+tutor+'. Te saludamos de Dentista Viajero. ¿Desean agendar una revisión de seguimiento para '+first+'?', '',
@@ -79,11 +92,11 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     preventive&&years!==null&&years>=0?months(preventive,years<6?3:6):'';
   if(!hasAppointment&&clinical&&due&&due<=now){
    add(prevention,p,'preventivo','Control preventivo','prev:'+due,
-    '¡Hola! A '+first+' ya le toca su limpieza preventiva con Dentista Viajero. ¿Agendamos su cita?',due);
+    greeting+' A '+first+' ya le toca su limpieza preventiva con Dentista Viajero. ¿Agendamos su cita?',due);
   }
   const attendedAt=attended.get(p.id);
   const absence=latest(attendedAt?day(attendedAt):'',p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10),preventive);
-  if(!hasAppointment&&p.historia_revisada!=='yes'&&absence&&months(absence,3)<now){
+  if(!hasAppointment&&absent&&(!p.tiene_odontograma||p.historia_revisada!=='yes')&&absence){
    const prefix='actualizacion:'+absence+':';
    const prior=(updatesByPatient.get(p.id)||[]).filter(e=>
     e.event_key.startsWith(prefix)||(/^actualizacion:\d+$/.test(e.event_key)&&eventDay(e)>absence));
@@ -94,11 +107,10 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     const next=cycles.length?months(cycles.at(-1),1):now;
     const responseKey=prefix+'respuesta';
     if(cycles.length>=6&&next<=now)review.push({p,key:responseKey,date:next});
-    if(cycles.length&&next>now)update.push({p,label:'En espera de respuesta',date:'',send:false,responseKey});
-    if(cycles.length<6&&next<=now&&clinical){
+    if(cycles.length<6&&next<=now){
      const key=prefix+cycles.length;
      add(update,p,'actualizacion','Actualizar expediente · '+(cycles.length+1)+' de 6',key,
-      '¡Hola! Nos gustaría volver a ver a '+first+' para actualizar su expediente. Te ofrecemos un 40% de descuento en el paquete preventivo infantil. ¿Agendamos su visita?',next);
+      greeting+' Nos gustaría volver a ver a '+first+' para actualizar su expediente. Te ofrecemos un 40% de descuento en el paquete preventivo infantil. ¿Agendamos su visita?',next,Boolean(clinical),clinicalBlock(p,c));
      if(update.at(-1)?.key===key&&update.at(-1)?.p.id===p.id)update.at(-1).responseKey=responseKey;
     }
    }
@@ -111,10 +123,9 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
    }
    if(years!==null&&years>=16){
     const eligible=months(p.fecha_nacimiento,16*12);
-    if(isFemale(p))add(young,p,'annie_joven',promotion.annie_joven,'annie_joven:v1',
-     '¡Hola, '+first+'! Por formar parte de Generaciones de Dentista Viajero, tenemos un cupón especial para ti con Annie Arenas. Si quieres conocer el beneficio o agendar, escríbele a https://wa.me/522292111554.',eligible);
-    add(generations,p,'generaciones',promotion.generaciones,'generaciones:v1',
-     '¡Hola, '+first+'! Soy Pippo, de Odontología Divertida. Nos da mucho gusto saber que quienes nos visitaban de pequeños ya son adolescentes o adultos. Nos encantaría conocer tu opinión sobre cómo viviste las visitas al dentista infantil con nuestra técnica de Odontología Divertida. Si te apetece, ven a contárnoslo al consultorio, deja tu opinión en nuestra página o escríbenos por aquí. ¡Gracias por crecer con nosotros!',eligible);
+    const benefit=isFemale(p)?' Además, tenemos un cupón especial con Annie Arenas. Si te interesa, escríbenos y te contamos cómo usarlo.':'';
+    add(generations,p,'generaciones','Generaciones · Tu opinión','generaciones:v1',
+     '¡Hola, '+first+'! Por tu edad, ya puedes participar en Generaciones, el programa de Dentista Viajero para quienes crecieron con nosotros y hoy son adolescentes o adultos. Nos encantaría saber cómo viviste la Odontología Divertida en tus visitas. Puedes escribirnos, visitarnos o dejar una opinión en nuestra página.'+benefit,eligible);
    }
    if(years!==null&&years>=1&&p.fecha_nacimiento.slice(5)===now.slice(5))add(other,p,'cumple','Cumpleaños','cumple:'+now.slice(0,4),
      '¡Feliz cumpleaños, '+first+'! 🎉 Hoy celebramos contigo tus '+years+(years===1?' añito':' años')+'. De parte de todo el equipo de Dentista Viajero, ¡te mandamos un abrazo enorme y te deseamos un día lleno de sonrisas! '+(c.birthday_coupon||'Cuando quieras, pasa al consultorio por una sorpresa de nuestro baúl de premios. 🎁'));
@@ -125,8 +136,8 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
   }
  }
  clinic.sort((a,b)=>Number(b.kind==='cita')-Number(a.kind==='cita')||a.date.localeCompare(b.date)||a.p.nombre.localeCompare(b.p.nombre,'es'));
- for(const queue of [prevention,update,review,young,generations])queue.sort((a,b)=>a.date.localeCompare(b.date));
- return {clinic,prevention,update,review,mothers,young,generations,other,log};
+ for(const queue of [prevention,update,review,generations])queue.sort((a,b)=>a.date.localeCompare(b.date));
+ return {clinic,prevention,update,review,mothers,generations,other,log};
 }
 
 async function open(){
@@ -144,7 +155,7 @@ async function open(){
   return;
  }
  const actions=[], responseActions=[];
- const {clinic,prevention,update,review,mothers,young,generations,other,log}=queues;
+ const {clinic,prevention,update,review,mothers,generations,other,log}=queues;
  const responseButton=(p,key)=>{
   const i=responseActions.push({p,key})-1;
   return '<button class="secondary" data-response="'+i+'">Registrar respuesta</button>';
@@ -155,7 +166,7 @@ async function open(){
   const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
   if(!x.send&&x.reason)return '<article class="msg">'+title+
     '<textarea readonly aria-label="Mensaje preparado">'+esc(x.message)+'</textarea><p class="muted">'+esc(x.reason)+'</p>'+
-    '<div class="actions"><button class="primary" disabled>Enviar por WhatsApp</button><button class="secondary" disabled>Marcar enviado</button></div></article>';
+    '<div class="actions">'+(x.responseKey?responseButton(x.p,x.responseKey):'')+'</div></article>';
   if(!x.send)return '<article class="msg">'+title+(x.responseKey?responseButton(x.p,x.responseKey):'')+(x.date?'<p>'+esc(new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(x.date)))+'</p>':'')+'</article>';
   const i=actions.push(x)-1;
   return '<article class="msg" data-msg="'+i+'">'+title+'<textarea aria-label="Mensaje">'+esc(x.kind==='actualizacion'?x.message:(log.get(x.p.id+'|'+x.key)?.message||x.message))+
@@ -172,7 +183,6 @@ async function open(){
    (other.length?panel('Otros recordatorios',other.map(render)):'')+
    panel('Annie · Cupón para mamás',mothers.map(({p,message},i)=>'<article class="msg"><h3>'+esc(p.tutor_nombre||p.nombre)+'</h3><textarea aria-label="Invitación">'+esc(message)+
     '</textarea><div class="actions">'+imageButton('annie_mama')+'<button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>'))+
-   panel('Annie · Invitación de partería desde los 16 años',young.map(render))+
    panel('Generaciones · Desde los 16 años',generations.map(render))+'</main>';
  $('#dv-back').onclick=back;
  const whatsapp=(p,message)=>{window.location.href='https://wa.me/'+phone(p.telefono)+'?text='+encodeURIComponent(message)};
