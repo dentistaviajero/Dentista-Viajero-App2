@@ -31,19 +31,24 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
  const scheduled=new Set();
  const attended=new Map(attendance.map(a=>[a.patient_id,a.inicio]));
  const canMessage=(p,c)=>phone(p.telefono)&&c.clinical_permission==='yes';
- const add=(queue,p,kind,label,key,message,date='',send=true)=>{
+ const add=(queue,p,kind,label,key,message,date='',send=true,reason='')=>{
   if(send&&['enviado','omitido'].includes(log.get(p.id+'|'+key)?.status))return;
-  queue.push({p,kind,label,key,message,date,send});
+  queue.push({p,kind,label,key,message,date,send,reason});
+ };
+ const clinicalBlock=(p,c)=>{
+  if(!phone(p.telefono))return 'Registra un teléfono válido en Identificación.';
+  if(c.clinical_permission!=='yes')return 'Registra la autorización clínica para WhatsApp en Identificación.';
+  return '';
  };
  const localDateTime=at=>new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(at));
  for(const a of appointments){
   const p=byId.get(a.patient_id);
   if(p?.archivado)continue;
   if(p)scheduled.add(p.id);
-  const canSend=p&&a.permiso&&canMessage(p,state.get(p.id)||blank());
+  const reason=!p?'Vincula esta cita a un expediente desde Agenda.':clinicalBlock(p,state.get(p.id)||blank())||(!a.permiso?'Confirma el permiso de recordatorio en Agenda.':'');
   const patient=p||{id:'',nombre:a.nombre};
   add(clinic,patient,'cita','Cita programada','agenda:'+a.id+':'+a.inicio,
-    'Hola. Te saludamos de Dentista Viajero. Te recordamos la cita de '+patient.nombre+' el '+localDateTime(a.inicio)+'. ¿Nos confirmas asistencia?',a.inicio,Boolean(canSend));
+    'Hola. Te saludamos de Dentista Viajero. Te recordamos la cita de '+patient.nombre+' el '+localDateTime(a.inicio)+'. ¿Nos confirmas asistencia?',a.inicio,!reason,reason);
  }
  for(const p of people){
   if(p.archivado)continue;
@@ -54,16 +59,16 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
   const manualUpcoming=Boolean(manualAt&&Date.parse(manualAt)>=+clock);
   if(manualUpcoming&&!scheduled.has(p.id)){
    add(clinic,p,'cita','Cita programada','cita:'+c.appointment_date+'T'+c.appointment_time,
-    'Hola, '+tutor+'. Te recordamos la cita de '+first+' el '+localDateTime(manualAt)+'. ¿Nos confirmas asistencia?',new Date(manualAt).toISOString(),Boolean(clinical));
+    'Hola, '+tutor+'. Te recordamos la cita de '+first+' el '+localDateTime(manualAt)+'. ¿Nos confirmas asistencia?',new Date(manualAt).toISOString(),Boolean(clinical),clinicalBlock(p,c));
   }
   const hasAppointment=scheduled.has(p.id)||manualUpcoming;
   const active=p.tratamiento_activo||['activo','en_tratamiento','operatoria','ortopedia'].includes(String(p.estado||'').trim().toLowerCase());
   const treatmentDue=valid(c.treatment_review_date)&&c.treatment_review_date<=now;
   if(!hasAppointment&&(active||treatmentDue)){
    add(clinic,p,'tratamiento',active?'Paciente activo · seguimiento':'Revisión de tratamiento',
-    'trat:'+(treatmentDue?c.treatment_review_date:now),
+    'trat:'+(treatmentDue?c.treatment_review_date:'activo:'+(latest(p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10))||'sin-fecha')),
     'Hola, '+tutor+'. Te saludamos de Dentista Viajero. ¿Desean agendar una revisión de seguimiento para '+first+'?', '',
-    Boolean(clinical&&treatmentDue));
+    Boolean(clinical),clinicalBlock(p,c));
   }
   const preventive=latest(c.preventive_date,p.ultima_prevencion_real);
   const due=preventive&&valid(c.next_date)&&c.next_date>preventive?c.next_date:
@@ -142,6 +147,9 @@ async function open(){
  };
  const render=(x)=>{
   const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
+  if(!x.send&&x.reason)return '<article class="msg">'+title+
+    '<textarea readonly aria-label="Mensaje preparado">'+esc(x.message)+'</textarea><p class="muted">'+esc(x.reason)+'</p>'+
+    '<div class="actions"><button class="primary" disabled>Abrir WhatsApp</button><button class="secondary" disabled>Marcar enviado</button></div></article>';
   if(!x.send)return '<article class="msg">'+title+(x.responseKey?responseButton(x.p,x.responseKey):'')+(x.date?'<p>'+esc(new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(x.date)))+'</p>':'')+'</article>';
   const i=actions.push(x)-1;
   return '<article class="msg" data-msg="'+i+'">'+title+'<textarea aria-label="Mensaje">'+esc(log.get(x.p.id+'|'+x.key)?.message||x.message)+
