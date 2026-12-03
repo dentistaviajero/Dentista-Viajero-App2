@@ -12,6 +12,10 @@ const api2=async(path,method='GET',body)=>{const r=await fetch('/api/seguimiento
 let active=false;
 function addButton(){if(active)return;const menu=$('.dv-home .dv-menu');if(!menu||$('#dv-reminders-open'))return;const b=document.createElement('button');b.id='dv-reminders-open';b.type='button';b.textContent='✉ WhatsApp · Recordatorios';b.style.cssText='grid-column:1/-1;width:100%;min-height:66px;border:0;border-radius:20px;background:linear-gradient(110deg,#09aa60,#067b43);color:white;font-weight:800;font-size:clamp(16px,4vw,23px)';b.onclick=open;menu.append(b)}
 new MutationObserver(addButton).observe($('#app')||document.body,{subtree:true,childList:true});addButton();
+const reminderImages={
+ actualizacion:'/campanas/actualizacion-expediente.png',
+ annie_mama:'/campanas/cupon-annie.jpg'
+};
 const promotion={annie_joven:'Annie · Invitación de partería',generaciones:'Generaciones · Tu opinión'};
 const isFemale=p=>/^(f|femenino|femenina|mujer)$/i.test(String(p.sexo||'').trim());
 const latest=(...dates)=>dates.filter(valid).sort().at(-1);
@@ -48,7 +52,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
   const reason=!p?'Vincula esta cita a un expediente desde Agenda.':clinicalBlock(p,state.get(p.id)||blank())||(!a.permiso?'Confirma el permiso de recordatorio en Agenda.':'');
   const patient=p||{id:'',nombre:a.nombre};
   add(clinic,patient,'cita','Cita programada','agenda:'+a.id+':'+a.inicio,
-    'Hola. Te saludamos de Dentista Viajero. Te recordamos la cita de '+patient.nombre+' el '+localDateTime(a.inicio)+'. ¿Nos confirmas asistencia?',a.inicio,!reason,reason);
+    '¡Hola! Te recordamos que '+patient.nombre+' tiene cita con Dentista Viajero el '+localDateTime(a.inicio)+'. ¿Nos confirmas su asistencia?',a.inicio,!reason,reason);
  }
  for(const p of people){
   if(p.archivado)continue;
@@ -59,7 +63,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
   const manualUpcoming=Boolean(manualAt&&Date.parse(manualAt)>=+clock);
   if(manualUpcoming&&!scheduled.has(p.id)){
    add(clinic,p,'cita','Cita programada','cita:'+c.appointment_date+'T'+c.appointment_time,
-    'Hola, '+tutor+'. Te recordamos la cita de '+first+' el '+localDateTime(manualAt)+'. ¿Nos confirmas asistencia?',new Date(manualAt).toISOString(),Boolean(clinical),clinicalBlock(p,c));
+    '¡Hola! Te recordamos que '+first+' tiene cita con Dentista Viajero el '+localDateTime(manualAt)+'. ¿Nos confirmas su asistencia?',new Date(manualAt).toISOString(),Boolean(clinical),clinicalBlock(p,c));
   }
   const hasAppointment=scheduled.has(p.id)||manualUpcoming;
   const active=p.tratamiento_activo||['activo','en_tratamiento','operatoria','ortopedia'].includes(String(p.estado||'').trim().toLowerCase());
@@ -75,7 +79,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     preventive&&years!==null&&years>=0?months(preventive,years<6?3:6):'';
   if(!hasAppointment&&clinical&&due&&due<=now){
    add(prevention,p,'preventivo','Control preventivo','prev:'+due,
-    'Hola, '+tutor+'. Te saludamos de Dentista Viajero Odontopediatra. Es momento de programar la revisión preventiva de '+first+'. ¿Deseas que acordemos una fecha?',due);
+    '¡Hola! A '+first+' ya le toca su limpieza preventiva con Dentista Viajero. ¿Agendamos su cita?',due);
   }
   const attendedAt=attended.get(p.id);
   const absence=latest(attendedAt?day(attendedAt):'',p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10),preventive);
@@ -94,7 +98,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     if(cycles.length<6&&next<=now&&clinical){
      const key=prefix+cycles.length;
      add(update,p,'actualizacion','Actualizar expediente · '+(cycles.length+1)+' de 6',key,
-      '¡Hola! Soy Pippo, de Dentista Viajero. Nos gustaría actualizar el expediente dental de '+first+' y saber cómo va su sonrisa. ¿Nos ayudan a ponernos al día? Si ya tienen cita o prefieren dejar de recibir avisos, avísennos.',next);
+      '¡Hola! Nos gustaría volver a ver a '+first+' para actualizar su expediente. Te ofrecemos un 40% de descuento en el paquete preventivo infantil. ¿Agendamos su visita?',next);
      if(update.at(-1)?.key===key&&update.at(-1)?.p.id===p.id)update.at(-1).responseKey=responseKey;
     }
    }
@@ -103,7 +107,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
    const tel=phone(p.telefono);
    if(/^(madre|mam[aá])$/i.test(String(p.tutor_parentesco||'').trim())&&!sent.has(tel)){
     sent.add(tel);
-    mothers.push({p,message:'¡Hola, mamá! Soy Pippo. Por formar parte de Dentista Viajero, tienes un cupón de $200 de descuento en tu consulta de partería o masaje con Annie Arenas. Agenda en https://wa.me/522292111554. ¡También mereces cuidarte!'});
+    mothers.push({p,message:'¡Hola, '+(p.tutor_nombre?.trim()||'mamá')+'! Por ser mamá de uno de nuestros pacientes, tienes $200 de descuento en tu consulta de partería o masaje con Annie Arenas. Agenda en https://wa.me/522292111554.'});
    }
    if(years!==null&&years>=16){
     const eligible=months(p.fecha_nacimiento,16*12);
@@ -145,6 +149,8 @@ async function open(){
   const i=responseActions.push({p,key})-1;
   return '<button class="secondary" data-response="'+i+'">Registrar respuesta</button>';
  };
+ const imageButton=kind=>reminderImages[kind]?
+  '<button type="button" class="secondary" data-image="'+kind+'">Compartir imagen y texto</button>':'';
  const render=(x)=>{
   const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
   if(!x.send&&x.reason)return '<article class="msg">'+title+
@@ -152,8 +158,8 @@ async function open(){
     '<div class="actions"><button class="primary" disabled>Abrir WhatsApp</button><button class="secondary" disabled>Marcar enviado</button></div></article>';
   if(!x.send)return '<article class="msg">'+title+(x.responseKey?responseButton(x.p,x.responseKey):'')+(x.date?'<p>'+esc(new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(x.date)))+'</p>':'')+'</article>';
   const i=actions.push(x)-1;
-  return '<article class="msg" data-msg="'+i+'">'+title+'<textarea aria-label="Mensaje">'+esc(log.get(x.p.id+'|'+x.key)?.message||x.message)+
-    '</textarea><div class="actions"><button class="primary" data-act="abrir">Abrir WhatsApp</button><button class="secondary" data-act="enviado">Marcar enviado</button>'+
+  return '<article class="msg" data-msg="'+i+'">'+title+'<textarea aria-label="Mensaje">'+esc(x.kind==='actualizacion'?x.message:(log.get(x.p.id+'|'+x.key)?.message||x.message))+
+    '</textarea><div class="actions">'+imageButton(x.kind)+'<button class="primary" data-act="abrir">Abrir WhatsApp</button><button class="secondary" data-act="enviado">Marcar enviado</button>'+
     '<button class="warn" data-act="omitido">Omitir</button>'+(x.responseKey?responseButton(x.p,x.responseKey):'')+'</div></article>';
  };
  const panel=(title,cards)=>'<section class="panel"><h2>'+title+'</h2>'+(cards.join('')||'<p class="empty">Sin recordatorios pendientes.</p>')+'</section>';
@@ -164,15 +170,45 @@ async function open(){
    panel('Revisión interna · Séptimo mes',review.map(({p,key})=>'<article class="msg"><h3>'+esc(p.nombre)+'</h3><p>Folio '+esc(p.folio)+
     ' · Seis avisos confirmados. Revisa el expediente digital y la conservación del físico.</p>'+responseButton(p,key)+'</article>'))+
    (other.length?panel('Otros recordatorios',other.map(render)):'')+
-   panel('Annie · Cupón para mamás',mothers.map(({p,message},i)=>'<article class="msg"><h3>'+esc(p.tutor_nombre||p.nombre)+'</h3><textarea readonly aria-label="Invitación">'+esc(message)+
-    '</textarea><div class="actions"><button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>'))+
+   panel('Annie · Cupón para mamás',mothers.map(({p,message},i)=>'<article class="msg"><h3>'+esc(p.tutor_nombre||p.nombre)+'</h3><textarea aria-label="Invitación">'+esc(message)+
+    '</textarea><div class="actions">'+imageButton('annie_mama')+'<button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>'))+
    panel('Annie · Invitación de partería desde los 16 años',young.map(render))+
    panel('Generaciones · Desde los 16 años',generations.map(render))+'</main>';
  $('#dv-back').onclick=back;
  const whatsapp=(p,message)=>{window.location.href='https://wa.me/'+phone(p.telefono)+'?text='+encodeURIComponent(message)};
+ const availableImages=new Map();
+ for(const b of document.querySelectorAll('[data-image]')){
+  const kind=b.dataset.image;
+  const path=reminderImages[kind];
+  if(!availableImages.has(kind))availableImages.set(kind,fetch(path).then(async r=>{
+   if(!r.ok)throw Error('Imagen no disponible');
+   const blob=await r.blob();
+   if(!blob.type.startsWith('image/'))throw Error('Imagen no disponible');
+   return new File([blob],path.split('/').pop(),{type:blob.type});
+  }).catch(()=>null));
+  b.disabled=true;
+  availableImages.get(kind).then(file=>{
+   b.disabled=false;
+   const canShare=Boolean(file&&navigator.canShare?.({files:[file]}));
+   if(!canShare)b.textContent='Descargar imagen';
+   b.onclick=async()=>{
+    const text=b.closest('article').querySelector('textarea').value.trim();
+    if(!text)return alert('Escribe un mensaje');
+    if(canShare){
+     try{await navigator.share({files:[file],text});return}
+     catch(e){if(e.name==='AbortError')return}
+    }
+    const a=document.createElement('a');
+    a.href=path;
+    a.download=path.split('/').pop();
+    a.click();
+   };
+  });
+ }
  document.querySelectorAll('[data-annie-open]').forEach(b=>b.onclick=()=>{
-  const {p,message}=mothers[Number(b.dataset.annieOpen)];
-  whatsapp(p,message);
+  const {p}=mothers[Number(b.dataset.annieOpen)];
+  const message=b.closest('article').querySelector('textarea').value.trim();
+  if(message)whatsapp(p,message);
  });
  document.querySelectorAll('[data-annie-sent]').forEach(b=>b.onclick=async()=>{
   if(!confirm('¿Ya enviaste la invitación?'))return;
