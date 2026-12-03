@@ -112,12 +112,12 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
    if(years!==null&&years>=16){
     const eligible=months(p.fecha_nacimiento,16*12);
     if(isFemale(p))add(young,p,'annie_joven',promotion.annie_joven,'annie_joven:v1',
-     'Hola, '+first+'. Soy Pippo, de Dentista Viajero. Queremos compartir contigo una invitación para conocer los servicios de partería de Annie Arenas. Si te interesa, puedes escribirle a https://wa.me/522292111554.',eligible);
+     '¡Hola, '+first+'! Por formar parte de Generaciones de Dentista Viajero, tenemos un cupón especial para ti con Annie Arenas. Si quieres conocer el beneficio o agendar, escríbele a https://wa.me/522292111554.',eligible);
     add(generations,p,'generaciones',promotion.generaciones,'generaciones:v1',
-     '¡Hola, '+first+'! Soy Pippo, de Odontología Divertida. Nos da mucho gusto saber que quienes nos visitaban de pequeños ya son adolescentes o adultos. Nos encantaría conocer tu opinión sobre tu experiencia con nosotros. Si te apetece, déjanos una opinión en nuestra página o escríbenos por aquí. ¡Gracias por crecer con nosotros!',eligible);
+     '¡Hola, '+first+'! Soy Pippo, de Odontología Divertida. Nos da mucho gusto saber que quienes nos visitaban de pequeños ya son adolescentes o adultos. Nos encantaría conocer tu opinión sobre cómo viviste las visitas al dentista infantil con nuestra técnica de Odontología Divertida. Si te apetece, ven a contárnoslo al consultorio, deja tu opinión en nuestra página o escríbenos por aquí. ¡Gracias por crecer con nosotros!',eligible);
    }
-   if(valid(p.fecha_nacimiento)&&p.fecha_nacimiento.slice(5)===now.slice(5))add(other,p,'cumple','Cumpleaños','cumple:'+now.slice(0,4),
-     '¡Feliz cumpleaños, '+first+'! Te saluda Dentista Viajero. '+(c.birthday_coupon||'Te deseamos un excelente día.'));
+   if(years!==null&&years>=1&&p.fecha_nacimiento.slice(5)===now.slice(5))add(other,p,'cumple','Cumpleaños','cumple:'+now.slice(0,4),
+     '¡Feliz cumpleaños, '+first+'! 🎉 Hoy celebramos contigo tus '+years+(years===1?' añito':' años')+'. De parte de todo el equipo de Dentista Viajero, ¡te mandamos un abrazo enorme y te deseamos un día lleno de sonrisas! '+(c.birthday_coupon||'Cuando quieras, pasa al consultorio por una sorpresa de nuestro baúl de premios. 🎁'));
   }
   if(phone(p.telefono)&&c.first_contact_enabled&&!c.first_contact_done&&['clinical_permission','billing_permission','promo_permission'].every(k=>c[k]==='pending')){
    add(other,p,'primer_contacto','Solicitar autorización','contacto:inicial',
@@ -155,7 +155,7 @@ async function open(){
   const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
   if(!x.send&&x.reason)return '<article class="msg">'+title+
     '<textarea readonly aria-label="Mensaje preparado">'+esc(x.message)+'</textarea><p class="muted">'+esc(x.reason)+'</p>'+
-    '<div class="actions"><button class="primary" disabled>Abrir WhatsApp</button><button class="secondary" disabled>Marcar enviado</button></div></article>';
+    '<div class="actions"><button class="primary" disabled>Enviar por WhatsApp</button><button class="secondary" disabled>Marcar enviado</button></div></article>';
   if(!x.send)return '<article class="msg">'+title+(x.responseKey?responseButton(x.p,x.responseKey):'')+(x.date?'<p>'+esc(new Intl.DateTimeFormat('es-MX',{timeZone:clinicZone,dateStyle:'medium',timeStyle:'short'}).format(new Date(x.date)))+'</p>':'')+'</article>';
   const i=actions.push(x)-1;
   return '<article class="msg" data-msg="'+i+'">'+title+'<textarea aria-label="Mensaje">'+esc(x.kind==='actualizacion'?x.message:(log.get(x.p.id+'|'+x.key)?.message||x.message))+
@@ -168,7 +168,7 @@ async function open(){
    panel('Control preventivo',prevention.map(render))+
    panel('Actualización de expedientes',update.map(render))+
    panel('Revisión interna · Séptimo mes',review.map(({p,key})=>'<article class="msg"><h3>'+esc(p.nombre)+'</h3><p>Folio '+esc(p.folio)+
-    ' · Seis avisos confirmados. Revisa el expediente digital y la conservación del físico.</p>'+responseButton(p,key)+'</article>'))+
+    ' · Seis avisos confirmados. Sin respuesta registrada. Revisa si corresponde dar de baja el expediente digital y conservar el físico.</p>'+responseButton(p,key)+'</article>'))+
    (other.length?panel('Otros recordatorios',other.map(render)):'')+
    panel('Annie · Cupón para mamás',mothers.map(({p,message},i)=>'<article class="msg"><h3>'+esc(p.tutor_nombre||p.nombre)+'</h3><textarea aria-label="Invitación">'+esc(message)+
     '</textarea><div class="actions">'+imageButton('annie_mama')+'<button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>'))+
@@ -211,7 +211,6 @@ async function open(){
   if(message)whatsapp(p,message);
  });
  document.querySelectorAll('[data-annie-sent]').forEach(b=>b.onclick=async()=>{
-  if(!confirm('¿Ya enviaste la invitación?'))return;
   b.disabled=true;
   try{await api2('/annie','POST',{patient_id:mothers[Number(b.dataset.annieSent)].p.id});await open()}
   catch(e){alert(e.message);b.disabled=false}
@@ -226,7 +225,6 @@ async function open(){
  document.querySelectorAll('[data-msg]').forEach(el=>el.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const x=actions[Number(el.dataset.msg)],act=b.dataset.act,txt=el.querySelector('textarea').value.trim();
   if(!txt)return alert('Escribe un mensaje');
-  if(act==='enviado'&&!confirm('¿Confirmas que YA enviaste el mensaje?'))return;
   if(act==='omitido'&&!confirm('¿Omitir este mensaje?'))return;
   b.disabled=true;
   try{
