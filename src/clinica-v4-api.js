@@ -34,8 +34,8 @@ export async function clinicaV4API(req,env){
  if(kind==='escuela'&&validId(id)&&m==='GET'){
   const school=await db.prepare('SELECT id,nombre FROM dv2_schools WHERE id=?').bind(id).first();if(!school)return E('Escuela no encontrada',404);
   const prices=await db.prepare('SELECT * FROM dv2_campaign_prices WHERE school_id=?').bind(id).first();
-  const students=(await db.prepare('SELECT s.*,g.grado,g.grupo FROM dv2_school_students s JOIN dv2_school_groups g ON s.group_id=g.id WHERE g.school_id=? ORDER BY g.grado,g.grupo,s.nombre').bind(id).all()).results;
-  const ids=students.map(x=>x.id);const statuses=ids.length?(await db.prepare('SELECT * FROM dv2_campaign_students WHERE student_id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all()).results:[];
+  const students=(await db.prepare('SELECT s.id,s.group_id,s.nombre,s.edad,s.sexo,s.caries,s.caries_resueltas,s.hallazgos,s.otro,g.grado,g.grupo FROM dv2_school_students s JOIN dv2_school_groups g ON s.group_id=g.id WHERE g.school_id=? AND g.archivado=0 AND s.archivado=0 ORDER BY g.grado,g.grupo,s.nombre').bind(id).all()).results;
+  const statuses=(await db.prepare('SELECT c.student_id,c.status FROM dv2_campaign_students c JOIN dv2_school_students s ON s.id=c.student_id JOIN dv2_school_groups g ON g.id=s.group_id WHERE g.school_id=? AND g.archivado=0 AND s.archivado=0').bind(id).all()).results;
   return J({school,prices:prices||{caries_cents:25000,preventive_cents:25000},students:students.map(x=>({...x,campaign_status:statuses.find(y=>y.student_id===x.id)?.status||'cotizado'}))});
  }
  if(kind==='escuela'&&validId(id)&&m==='PUT'){
