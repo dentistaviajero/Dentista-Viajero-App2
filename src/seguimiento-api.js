@@ -65,14 +65,21 @@ export async function seguimientoAPI(req,env){
   const c=await db.prepare('SELECT * FROM dv2_followup WHERE patient_id=?').bind(d.patient_id).first();
   const response=d.kind==='actualizacion'&&d.status==='omitido'&&/^actualizacion:\d{4}-\d{2}-\d{2}:respuesta$/.test(d.event_key);
   if(!c&&!response)return E('Paciente sin configuración',403);
+  const today=clinicDay(),birth=patient.fecha_nacimiento;
+  const years=typeof birth==='string'&&birth&&date(birth)&&new Date(birth+'T00:00:00Z').toISOString().slice(0,10)===birth
+    ?Number(today.slice(0,4))-Number(birth.slice(0,4))-(today.slice(5)<birth.slice(5)?1:0):null;
+  const mayContactParent=Boolean(patient.tutor_nombre?.trim())&&/^(madre|mam[aá]|padre|pap[aá])$/i.test(String(patient.tutor_parentesco||'').trim());
+  if(d.kind==='actualizacion'&&!response&&(years===null||years<0||years>=18||(years>=16&&!mayContactParent)))
+    return E('Verifica la edad del paciente y el contacto de mamá o papá.',403);
   if(d.kind==='primer_contacto'){
    if(!c.first_contact_enabled||c.first_contact_done||c.clinical_permission!=='pending'||c.billing_permission!=='pending'||c.promo_permission!=='pending')return E('Primer contacto no habilitado o ya realizado',403);
   }else if(promoKinds.includes(d.kind)){
    if(c.promo_permission!=='yes')return E('Falta autorización promocional',403);
    if(d.kind!=='cumple'){
-    const today=clinicDay(), birth=patient.fecha_nacimiento;
-    const years=Number(today.slice(0,4))-Number(String(birth||'').slice(0,4))-(today.slice(5)<String(birth||'').slice(5)?1:0);
-    if(!birth||!date(birth)||years<16||(d.kind==='annie_joven'&&!/^(f|femenino|femenina|mujer)$/i.test(String(patient.sexo||'').trim())))return E('Paciente fuera del grupo de la campaña',403);
+    if(years===null||years<16||(d.kind==='annie_joven'&&!/^(f|femenino|femenina|mujer)$/i.test(String(patient.sexo||'').trim())))return E('Paciente fuera del grupo de la campaña',403);
+    if(d.kind==='generaciones'&&d.event_key==='generaciones:adultos:v1'&&years<18)return E('Este mensaje es para adultos',403);
+    if(d.kind==='generaciones'&&years<18&&(!mayContactParent||c.clinical_permission!=='yes'))return E('Verifica el contacto y la autorización clínica de mamá o papá',403);
+    if(d.kind==='generaciones'&&d.event_key==='generaciones:adolescente:v1'&&years>=18)return E('Este mensaje es para adolescentes',403);
    }
   }else if(d.kind==='cobro'){
    if(c.billing_permission!=='yes')return E('Falta autorización para avisos de cobro',403);
