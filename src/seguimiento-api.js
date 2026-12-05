@@ -69,7 +69,7 @@ export async function seguimientoAPI(req,env){
   const years=typeof birth==='string'&&birth&&date(birth)&&new Date(birth+'T00:00:00Z').toISOString().slice(0,10)===birth
     ?Number(today.slice(0,4))-Number(birth.slice(0,4))-(today.slice(5)<birth.slice(5)?1:0):null;
   const mayContactParent=Boolean(patient.tutor_nombre?.trim())&&/^(madre|mam[aá]|padre|pap[aá])$/i.test(String(patient.tutor_parentesco||'').trim());
-  if(d.kind==='actualizacion'&&!response&&(years===null||years<0||years>=18||(years>=16&&!mayContactParent)))
+  if(d.kind==='actualizacion'&&!response&&(years===null||years<0||years===15||years>=18||(years>=16&&!mayContactParent)))
     return E('Verifica la edad del paciente y el contacto de mamá o papá.',403);
   if(d.kind==='primer_contacto'){
    if(!c.first_contact_enabled||c.first_contact_done||c.clinical_permission!=='pending'||c.billing_permission!=='pending'||c.promo_permission!=='pending')return E('Primer contacto no habilitado o ya realizado',403);
