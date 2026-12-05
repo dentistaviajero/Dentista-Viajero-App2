@@ -18,7 +18,17 @@ const reminderImages={
 };
 const normalize=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().toLowerCase().replace(/\s+/g,' ');
 const excluded=p=>p.archivado||p.perfil_prueba==='yes';
-const isFemale=p=>/^(f|femenino|femenina|mujer)$/i.test(String(p.sexo||'').trim());
+const hasParent=p=>Boolean(p.tutor_nombre?.trim())&&/^(madre|mama|padre|papa)$/.test(normalize(p.tutor_parentesco));
+const opinion='Nos encantaría conocer tu experiencia con la Odontología Divertida. Puedes responder a este mensaje. Tu opinión nos ayuda a crecer y a que más niñas y niños se sientan tranquilos al ir al dentista. 💙';
+const benefits='Si recomiendas a una niña o un niño que no sea de tu familia, recibirá una promoción especial. Si viene tu hija, tu hijo u otro familiar de sangre, tendrá un descuento permanente en nuestro consultorio.';
+function recoveryText(first,greeting,years,promotional){
+ const start=greeting+' Te saluda Dentista Viajero Odontopediatra. Hace tiempo, '+first+' vino a consulta con nosotros. Estamos modernizando nuestro sistema y actualizando los expedientes de nuestros pacientes.';
+ const discount=' Nos encantaría volver a ver a '+first+'. Le ofrecemos un 40 % de descuento en su paquete preventivo, aplicable en la próxima visita.';
+ const joining=years<16
+  ?' Al cumplir 16 años, '+first+' podrá participar en Generaciones, el programa de beneficios para quienes crecieron con nosotros. Tendrá acceso a promociones para niñas y niños que recomiende y descuentos para su familia.'
+  :' A los 16 y 17 años, '+first+' todavía puede atenderse con nosotros. Ya puede participar en Generaciones y acceder a promociones para niñas y niños que recomiende y descuentos para su familia. Si '+first+' quiere contarnos cómo vivió la Odontología Divertida, nos encantará leer su opinión.';
+ return start+discount+(promotional?joining:'')+' ¡Nos dará mucho gusto saludarlos! ¿Les ayudamos a agendar su cita? 🦷';
+}
 const latest=(...dates)=>dates.filter(valid).sort().at(-1);
 const eventDay=e=>{
  const value=String(e.updated_at||e.created_at).replace(' ','T');
@@ -96,7 +106,10 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
   }
   const attendedAt=attended.get(p.id);
   const absence=latest(attendedAt?day(attendedAt):'',p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10),preventive);
-  if(!hasAppointment&&absent&&(!p.tiene_odontograma||p.historia_revisada!=='yes')&&absence){
+  const minor=years!==null&&years>=0&&years<18;
+  const teen=minor&&years>=16;
+  const recovering=minor&&!hasAppointment&&absent&&(!p.tiene_odontograma||p.historia_revisada!=='yes')&&Boolean(absence);
+  if(recovering){
    const prefix='actualizacion:'+absence+':';
    const prior=(updatesByPatient.get(p.id)||[]).filter(e=>
     e.event_key.startsWith(prefix)||(/^actualizacion:\d+$/.test(e.event_key)&&eventDay(e)>absence));
@@ -109,8 +122,9 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     if(cycles.length>=6&&next<=now)review.push({p,key:responseKey,date:next});
     if(cycles.length<6&&next<=now){
      const key=prefix+cycles.length;
+     const reason=clinicalBlock(p,c)||(teen&&!hasParent(p)?'Confirma en Identificación el nombre y el teléfono de mamá o papá.':'');
      add(update,p,'actualizacion','Actualizar expediente · '+(cycles.length+1)+' de 6',key,
-      greeting+' Nos gustaría volver a ver a '+first+' para actualizar su expediente. Te ofrecemos un 40% de descuento en el paquete preventivo infantil. ¿Agendamos su visita?',next,Boolean(clinical),clinicalBlock(p,c));
+      recoveryText(first,greeting,years,promotional),next,!reason,reason);
      if(update.at(-1)?.key===key&&update.at(-1)?.p.id===p.id)update.at(-1).responseKey=responseKey;
     }
    }
@@ -121,11 +135,15 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     sent.add(tel);
     mothers.push({p,message:'¡Hola, '+(p.tutor_nombre?.trim()||'mamá')+'! Por ser mamá de uno de nuestros pacientes, tienes $200 de descuento en tu consulta de partería o masaje con Annie Arenas. Agenda en https://wa.me/522292111554.'});
    }
-   if(years!==null&&years>=16){
+   if(years!==null&&years>=18){
+    const eligible=months(p.fecha_nacimiento,18*12);
+    add(generations,p,'generaciones','Generaciones · Adultos','generaciones:adultos:v1',
+     '¡Hola, '+first+'! Te saluda el equipo de Dentista Viajero. Nos da gusto que hayas crecido con nosotros. Ahora que concluiste tu etapa de atención odontopediátrica, te damos la bienvenida a Generaciones, el programa para quienes vivieron la Odontología Divertida y quieren seguir siendo parte del consultorio. '+benefits+' También puedes consultar los beneficios de partería con Annie Arenas, para ti o tu pareja, según corresponda. '+opinion,eligible);
+   }else if(teen&&!recovering&&hasParent(p)){
     const eligible=months(p.fecha_nacimiento,16*12);
-    const benefit=isFemale(p)?' Además, tenemos un cupón especial con Annie Arenas. Si te interesa, escríbenos y te contamos cómo usarlo.':'';
-    add(generations,p,'generaciones','Generaciones · Tu opinión','generaciones:v1',
-     '¡Hola, '+first+'! Por tu edad, ya puedes participar en Generaciones, el programa de Dentista Viajero para quienes crecieron con nosotros y hoy son adolescentes o adultos. Nos encantaría saber cómo viviste la Odontología Divertida en tus visitas. Puedes escribirnos, visitarnos o dejar una opinión en nuestra página.'+benefit,eligible);
+    const reason=clinicalBlock(p,c);
+    add(generations,p,'generaciones','Generaciones · Para mamá o papá','generaciones:adolescente:v1',
+     recoveryText(first,greeting,years,true),eligible,!reason,reason);
    }
    if(years!==null&&years>=1&&p.fecha_nacimiento.slice(5)===now.slice(5))add(other,p,'cumple','Cumpleaños','cumple:'+now.slice(0,4),
      '¡Feliz cumpleaños, '+first+'! 🎉 Hoy celebramos contigo tus '+years+(years===1?' añito':' años')+'. De parte de todo el equipo de Dentista Viajero, ¡te mandamos un abrazo enorme y te deseamos un día lleno de sonrisas! '+(c.birthday_coupon||'Cuando quieras, pasa al consultorio por una sorpresa de nuestro baúl de premios. 🎁'));
