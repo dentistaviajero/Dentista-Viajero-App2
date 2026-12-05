@@ -21,13 +21,11 @@ const excluded=p=>p.archivado||p.perfil_prueba==='yes';
 const hasParent=p=>Boolean(p.tutor_nombre?.trim())&&/^(madre|mama|padre|papa)$/.test(normalize(p.tutor_parentesco));
 const opinion='Nos encantaría conocer tu experiencia con la Odontología Divertida. Puedes responder a este mensaje. Tu opinión nos ayuda a crecer y a que más niñas y niños se sientan tranquilos al ir al dentista. 💙';
 const benefits='Si recomiendas a una niña o un niño que no sea de tu familia, recibirá una promoción especial. Si viene tu hija, tu hijo u otro familiar de sangre, tendrá un descuento permanente en nuestro consultorio.';
-function recoveryText(first,greeting,years,promotional){
+function recoveryText(first,greeting,includeGenerations){
  const start=greeting+' Te saluda Dentista Viajero Odontopediatra. Hace tiempo, '+first+' vino a consulta con nosotros. Estamos modernizando nuestro sistema y actualizando los expedientes de nuestros pacientes.';
  const discount=' Nos encantaría volver a ver a '+first+'. Le ofrecemos un 40 % de descuento en su paquete preventivo, aplicable en la próxima visita.';
- const joining=years<16
-  ?' Al cumplir 16 años, '+first+' podrá participar en Generaciones, el programa de beneficios para quienes crecieron con nosotros. Tendrá acceso a promociones para niñas y niños que recomiende y descuentos para su familia.'
-  :' A los 16 y 17 años, '+first+' todavía puede atenderse con nosotros. Ya puede participar en Generaciones y acceder a promociones para niñas y niños que recomiende y descuentos para su familia. Si '+first+' quiere contarnos cómo vivió la Odontología Divertida, nos encantará leer su opinión.';
- return start+discount+(promotional?joining:'')+' ¡Nos dará mucho gusto saludarlos! ¿Les ayudamos a agendar su cita? 🦷';
+ const joining=' '+first+' todavía puede atenderse con nosotros y ya puede participar en Generaciones. El programa ofrece promociones para niñas y niños que recomiende y descuentos para su familia. Si '+first+' quiere contarnos cómo vivió la Odontología Divertida, nos encantará leer su opinión.';
+ return start+discount+(includeGenerations?joining:'')+' ¡Nos dará mucho gusto saludarlos! ¿Les ayudamos a agendar su cita? 🦷';
 }
 const latest=(...dates)=>dates.filter(valid).sort().at(-1);
 const eventDay=e=>{
@@ -108,7 +106,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
   const absence=latest(attendedAt?day(attendedAt):'',p.ultima_atencion_real,p.fecha_ingreso,p.created_at?.slice(0,10),preventive);
   const minor=years!==null&&years>=0&&years<18;
   const teen=minor&&years>=16;
-  const recovering=minor&&!hasAppointment&&absent&&(!p.tiene_odontograma||p.historia_revisada!=='yes')&&Boolean(absence);
+  const recovering=minor&&years!==15&&!hasAppointment&&absent&&(!p.tiene_odontograma||p.historia_revisada!=='yes')&&Boolean(absence);
   if(recovering){
    const prefix='actualizacion:'+absence+':';
    const prior=(updatesByPatient.get(p.id)||[]).filter(e=>
@@ -124,7 +122,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
      const key=prefix+cycles.length;
      const reason=clinicalBlock(p,c)||(teen&&!hasParent(p)?'Confirma en Identificación el nombre y el teléfono de mamá o papá.':'');
      add(update,p,'actualizacion','Actualizar expediente · '+(cycles.length+1)+' de 6',key,
-      recoveryText(first,greeting,years,promotional),next,!reason,reason);
+      recoveryText(first,greeting,teen&&promotional),next,!reason,reason);
      if(update.at(-1)?.key===key&&update.at(-1)?.p.id===p.id)update.at(-1).responseKey=responseKey;
     }
    }
@@ -143,7 +141,7 @@ function buildQueues(people,rows,events,annie,updates,appointments,clock,attenda
     const eligible=months(p.fecha_nacimiento,16*12);
     const reason=clinicalBlock(p,c);
     add(generations,p,'generaciones','Generaciones · Para mamá o papá','generaciones:adolescente:v1',
-     recoveryText(first,greeting,years,true),eligible,!reason,reason);
+     recoveryText(first,greeting,true),eligible,!reason,reason);
    }
    if(years!==null&&years>=1&&p.fecha_nacimiento.slice(5)===now.slice(5))add(other,p,'cumple','Cumpleaños','cumple:'+now.slice(0,4),
      '¡Feliz cumpleaños, '+first+'! 🎉 Hoy celebramos contigo tus '+years+(years===1?' añito':' años')+'. De parte de todo el equipo de Dentista Viajero, ¡te mandamos un abrazo enorme y te deseamos un día lleno de sonrisas! '+(c.birthday_coupon||'Cuando quieras, pasa al consultorio por una sorpresa de nuestro baúl de premios. 🎁'));
