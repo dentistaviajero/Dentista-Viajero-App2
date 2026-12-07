@@ -1,3 +1,4 @@
+import {isTeachingActivity} from './calendar-api.js';
 /* API de seguimiento: importar tras autenticar la sesión en index.js. */
 const J=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const E=(v,s=400)=>J({error:v},s);
@@ -35,9 +36,10 @@ export async function seguimientoAPI(req,env){
   const rows=(await db.prepare('SELECT * FROM dv2_followup').all()).results;
   const events=(await db.prepare("SELECT patient_id,event_key,status,message FROM dv2_followup_events WHERE kind IN ('cita','tratamiento','preventivo','primer_contacto','cumple','annie_joven','generaciones','actualizacion') ORDER BY created_at DESC").all()).results;
   await db.prepare('CREATE TABLE IF NOT EXISTS dv2_annie_sent (phone TEXT PRIMARY KEY, sent_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();const today=clinicDay();const annie=(await db.prepare('SELECT phone,sent_at FROM dv2_annie_sent').all()).results.filter(row=>!annieDue(row.sent_at,today)).map(({phone})=>({phone}));const updates=(await db.prepare("SELECT * FROM dv2_followup_events WHERE kind='actualizacion'").all()).results;const hasAgenda=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dv_appointments'").first();
-  const appointments=hasAgenda?(await db.prepare("SELECT id,patient_id,nombre,inicio,permiso,telefono,source FROM dv_appointments WHERE estado='pendiente' AND inicio>=? ORDER BY inicio").bind(new Date().toISOString()).all()).results:[];
-  const attendance=hasAgenda?(await db.prepare("SELECT patient_id,MAX(inicio) AS inicio FROM dv_appointments WHERE estado='atendida' AND patient_id IS NOT NULL AND inicio<=? GROUP BY patient_id").bind(new Date().toISOString()).all()).results:[];
-  return J({rows,events,annie,updates,appointments,attendance});
+  const appointments=hasAgenda?(await db.prepare("SELECT id,patient_id,nombre,inicio,permiso,telefono,source FROM dv_appointments WHERE estado='pendiente' AND inicio>=? ORDER BY inicio").bind(new Date().toISOString()).all()).results.filter(a=>!isTeachingActivity(a.nombre)):[];
+  const attendance=hasAgenda?(await db.prepare("SELECT patient_id,nombre,inicio FROM dv_appointments WHERE estado='atendida' AND patient_id IS NOT NULL AND inicio<=? ORDER BY inicio").bind(new Date().toISOString()).all()).results:[];
+  const lastAttendance=[...new Map(attendance.filter(a=>!isTeachingActivity(a.nombre)).map(a=>[a.patient_id,{patient_id:a.patient_id,inicio:a.inicio}])).values()];
+  return J({rows,events,annie,updates,appointments,attendance:lastAttendance});
  }
  const match=p.match(/^\/api\/seguimiento\/([a-f0-9-]+)$/);
  if(match&&m==='PUT'){
