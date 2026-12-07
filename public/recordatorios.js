@@ -161,9 +161,10 @@ async function open(){
  active=true;
  const app=$('#app');
  app.innerHTML='<main class="dv-followup"><h2>Cargando…</h2></main>';
- let queues;
+ let queues,daily;
  try{
-  const [people,{rows,events,annie=[],updates=[],appointments=[],attendance=[]}]=await Promise.all([api('patients'),api2('')]);
+  const [people,{rows,events,annie=[],updates=[],appointments=[],attendance=[],daily:usage}]=await Promise.all([api('patients'),api2('')]);
+  daily=usage||{sent:0,limit:30};
   queues=buildQueues(people,rows,events,annie,updates,appointments,new Date(),attendance);
  }catch(e){
   app.innerHTML='<main class="dv-followup"><h2>Error de seguimiento</h2><p>'+esc(e.message)+'</p><button id="dv-back">Volver</button></main>';
@@ -172,6 +173,11 @@ async function open(){
  }
  const actions=[], responseActions=[];
  const {clinic,prevention,update,review,mothers,generations,other,log}=queues;
+ const eligible=[...[...clinic,...prevention,...update,...other].filter(x=>x.send),...mothers,...generations.filter(x=>x.send)];
+ const remaining=Math.max(0,daily.limit-daily.sent);
+ const slots=new Map(eligible.slice(0,remaining).map((x,i)=>[x,daily.sent+i+1]));
+ const inBatch=x=>!x.send||slots.has(x);
+ const numberBadge=x=>slots.has(x)?'<span class="badge">N.º '+slots.get(x)+' de '+daily.limit+'</span> ':'';
  const responseButton=(p,key)=>{
   const i=responseActions.push({p,key})-1;
   return '<button class="secondary" data-response="'+i+'">Registrar respuesta</button>';
@@ -179,7 +185,7 @@ async function open(){
  const imageButton=kind=>reminderImages[kind]?
   '<button type="button" class="secondary" data-image="'+kind+'">Compartir imagen</button>':'';
  const render=(x)=>{
-  const title='<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
+  const title=numberBadge(x)+'<span class="badge">'+esc(x.label)+'</span><h3>'+esc(x.p.nombre)+'</h3>';
   if(!x.send&&x.reason)return '<article class="msg">'+title+
     '<textarea readonly aria-label="Mensaje preparado">'+esc(x.message)+'</textarea><p class="muted">'+esc(x.reason)+'</p>'+
     '<div class="actions">'+(x.responseKey?responseButton(x.p,x.responseKey):'')+'</div></article>';
@@ -191,15 +197,17 @@ async function open(){
  };
  const panel=(title,cards)=>'<section class="panel"><h2>'+title+'</h2>'+(cards.join('')||'<p class="empty">Sin recordatorios pendientes.</p>')+'</section>';
  app.innerHTML='<main class="dv-followup"><div class="top"><button class="back" id="dv-back">← Inicio</button><h1>Recordatorios</h1><div>'+day(new Date())+'</div></div>'+
-   panel('Dentista Viajero · Citas y pacientes activos',clinic.map(render))+
-   panel('Control preventivo',prevention.map(render))+
-   panel('Actualización de expedientes',update.map(render))+
+   '<section class="panel" aria-live="polite"><h2>Tanda diaria</h2><p><b>'+daily.sent+' de '+daily.limit+'</b> envíos confirmados · '+slots.size+' disponibles ahora</p>'+
+   (eligible.length>slots.size?'<p>'+ (eligible.length-slots.size)+' pendientes fuera de la tanda de hoy.</p>':'')+'</section>'+
+   panel('Dentista Viajero · Citas y pacientes activos',clinic.filter(inBatch).map(render))+
+   panel('Control preventivo',prevention.filter(inBatch).map(render))+
+   panel('Actualización de expedientes',update.filter(inBatch).map(render))+
    panel('Revisión interna · Séptimo mes',review.map(({p,key})=>'<article class="msg"><h3>'+esc(p.nombre)+'</h3><p>Folio '+esc(p.folio)+
     ' · Seis avisos confirmados. Sin respuesta registrada. Revisa si corresponde dar de baja el expediente digital y conservar el físico.</p>'+responseButton(p,key)+'</article>'))+
-   (other.length?panel('Otros recordatorios',other.map(render)):'')+
-   panel('Annie · Cupón para mamás',mothers.map(({p,message},i)=>'<article class="msg"><h3>'+esc(p.tutor_nombre||p.nombre)+'</h3><textarea aria-label="Invitación">'+esc(message)+
-    '</textarea><div class="actions">'+imageButton('annie_mama')+'<button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>'))+
-   panel('Generaciones · Desde los 16 años',generations.map(render))+'</main>';
+   (other.length?panel('Otros recordatorios',other.filter(inBatch).map(render)):'')+
+   panel('Annie · Cupón para mamás',mothers.map((x,i)=>slots.has(x)?'<article class="msg">'+numberBadge(x)+'<h3>'+esc(x.p.tutor_nombre||x.p.nombre)+'</h3><textarea aria-label="Invitación">'+esc(x.message)+
+    '</textarea><div class="actions">'+imageButton('annie_mama')+'<button data-annie-open="'+i+'">Abrir WhatsApp</button><button data-annie-sent="'+i+'">Confirmar envío</button></div></article>':'').filter(Boolean))+
+   panel('Generaciones · Desde los 16 años',generations.filter(inBatch).map(render))+'</main>';
  $('#dv-back').onclick=back;
  const whatsapp=(p,message)=>{window.location.href='https://wa.me/'+phone(p.telefono)+'?text='+encodeURIComponent(message)};
  const availableImages=new Map();
