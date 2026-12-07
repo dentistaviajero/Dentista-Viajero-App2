@@ -44,7 +44,28 @@ export async function calendarAPI(req,env){const u=new URL(req.url),p=u.pathname
  }catch(e){return j({date,appointments:local,live:false})}
  }
  if(p==='/api/calendar/appointments'&&m==='GET'){const rows=(await env.DB.prepare('SELECT * FROM dv_appointments ORDER BY inicio DESC LIMIT 200').all()).results;return j(rows.map(fields))}
- if(p==='/api/calendar/appointments'&&m==='POST'){const d=await req.json();const nombre=String(d.nombre||'').trim().slice(0,180),telefono=String(d.telefono||'').replace(/\D/g,'');const start=appointmentStart(d.inicio),end=new Date(start.getTime()+3600000);if(!nombre||!Number.isFinite(+start)||!(telefono.length===10||telefono.length===12))return bad('Revisa nombre, teléfono y fecha');const ev=await google(env,base,'POST',{summary:'Consulta Dentista Viajero · '+nombre,start:{dateTime:start.toISOString(),timeZone:'America/Mexico_City'},end:{dateTime:end.toISOString(),timeZone:'America/Mexico_City'},extendedProperties:{private:{dv_clinica:'1'}}});const id=crypto.randomUUID();await env.DB.prepare('INSERT INTO dv_appointments(id,google_event_id,nombre,edad,gustos,telefono,motivo,inicio,fin,permiso,source) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,ev.id,nombre,String(d.edad||'').slice(0,80),String(d.gustos||'').slice(0,250),telefono,String(d.motivo||'').slice(0,500),start.toISOString(),end.toISOString(),d.permiso?1:0,'app').run();return j({ok:true,id,eventId:ev.id},201)}
+ if(p==='/api/calendar/appointments'&&m==='POST'){
+  let d;try{d=await req.json()}catch{return bad('Solicitud inválida')}
+  if(!d||typeof d!=='object')return bad('Solicitud inválida');
+  const start=appointmentStart(d.inicio),end=new Date(start.getTime()+3600000);
+  if(!Number.isFinite(+start))return bad('Revisa la fecha y la hora');
+  let linked;
+  if(Object.hasOwn(d,'patient_id')){
+   if(typeof d.patient_id!=='string'||!/^[-a-f0-9]{36}$/i.test(d.patient_id))return bad('Expediente inválido');
+   linked=await env.DB.prepare('SELECT p.id,p.nombre,p.telefono,f.clinical_permission FROM dv2_patients p LEFT JOIN dv2_followup f ON f.patient_id=p.id WHERE p.id=? AND p.archivado=0').bind(d.patient_id).first();
+   if(!linked)return bad('Expediente no disponible',404);
+   if(+start<=Date.now())return bad('Elige una fecha y hora futuras');
+  }
+  const nombre=String((linked?linked.nombre:d.nombre)||'').trim().slice(0,180);
+  const rawPhone=String((linked?linked.telefono:d.telefono)||'').replace(/\D/g,'');
+  const validPhone=rawPhone.length===10||rawPhone.length===12;
+  if(!nombre||(!linked&&!validPhone))return bad('Revisa el nombre y el teléfono');
+  const ev=await google(env,base,'POST',{summary:'Consulta Dentista Viajero · '+nombre,start:{dateTime:start.toISOString(),timeZone:'America/Mexico_City'},end:{dateTime:end.toISOString(),timeZone:'America/Mexico_City'},extendedProperties:{private:{dv_clinica:'1'}}});
+  const id=crypto.randomUUID();
+  const permiso=linked?validPhone&&linked.clinical_permission==='yes':Boolean(d.permiso);
+  await env.DB.prepare('INSERT INTO dv_appointments(id,google_event_id,nombre,edad,gustos,telefono,motivo,inicio,fin,permiso,source,patient_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ev.id,nombre,String(d.edad||'').slice(0,80),String(d.gustos||'').slice(0,250),validPhone?rawPhone:'',String(d.motivo||'').slice(0,500),start.toISOString(),end.toISOString(),permiso?1:0,'app',linked?.id??null).run();
+  return j({ok:true,id,eventId:ev.id,inicio:start.toISOString()},201);
+ }
  const match=p.match(/^\/api\/calendar\/appointments\/([a-f0-9-]+)$/);if(match&&m==='PATCH'){const d=await req.json();const row=await env.DB.prepare('SELECT * FROM dv_appointments WHERE id=?').bind(match[1]).first();if(!row)return bad('Cita inexistente',404);if(d.action==='discard'){await env.DB.prepare("UPDATE dv_appointments SET estado='descartada' WHERE id=?").bind(row.id).run();return j({ok:true})}if(d.action==='reopen'){await env.DB.prepare("UPDATE dv_appointments SET estado='pendiente' WHERE id=? AND estado='atendida'").bind(row.id).run();return j({ok:true})}if(d.action==='complete'){if(!Number.isFinite(Date.parse(row.inicio))||Date.parse(row.inicio)>Date.now())return bad('La consulta todavía no comienza',409);await env.DB.prepare("UPDATE dv_appointments SET estado='atendida' WHERE id=?").bind(row.id).run();return j({ok:true})}if(d.action==='details'){await env.DB.prepare('UPDATE dv_appointments SET nombre=?,edad=?,gustos=?,telefono=?,permiso=? WHERE id=?').bind(String(d.nombre||row.nombre).slice(0,180),String(d.edad||row.edad).slice(0,80),String(d.gustos||row.gustos).slice(0,250),String(d.telefono||row.telefono).replace(/\D/g,'').slice(0,12),d.permiso?1:0,row.id).run();return j({ok:true})}return bad('Acción desconocida')}
  return bad('Ruta desconocida',404)
  }catch(e){console.error('calendar',e);return bad(String(e.message||e),503)}
