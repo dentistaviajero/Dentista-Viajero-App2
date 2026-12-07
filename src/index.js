@@ -17,6 +17,28 @@ const allow={patients:['nombre','fecha_ingreso','familia_id','odontograma_revisa
 const fields=(d,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]));
 const str=v=>typeof v==='string'&&v.length<=10000;
 const safe=d=>Object.values(d).every(v=>v===null||str(v)||typeof v==='number');
+const sharedIdentityFields=['tutor_nombre','tutor_parentesco','telefono','correo','ciudad','colonia'];
+async function updatePatientIdentity(db,id,values){
+ const change=db.prepare(`UPDATE dv2_patients SET ${Object.keys(values).map(k=>k+'=?').join(',')},updated_at=CURRENT_TIMESTAMP WHERE id=?`).bind(...Object.values(values),id);
+ const shared=sharedIdentityFields.filter(key=>Object.hasOwn(values,key));
+ if(!shared.length){await change.run();return}
+ // Compare against the source's identity before writing either it or the siblings.
+ const next=shared.map(key=>values[key]);
+ const scope=Object.hasOwn(values,'familia_id')?' AND familia_id IS ?':'';
+ const assignment=shared.map(key=>`${key}=CASE WHEN COALESCE((SELECT ${key} FROM original),'') IS NOT COALESCE(?,'') THEN ? ELSE ${key} END`).join(',');
+ const changed=shared.map(key=>`COALESCE((SELECT ${key} FROM original),'') IS NOT COALESCE(?,'')`).join(' OR ');
+ const synchronize=db.prepare(`
+  WITH original AS MATERIALIZED (SELECT * FROM dv2_patients WHERE id=? AND archivado=0${scope})
+  UPDATE dv2_patients SET ${assignment},updated_at=CURRENT_TIMESTAMP
+  WHERE id<>? AND archivado=0 AND EXISTS (
+   SELECT 1 FROM original o
+   WHERE COALESCE(trim(o.familia_id),'')<>'' AND o.familia_id=dv2_patients.familia_id
+     AND COALESCE(trim(o.tutor_nombre),'')<>''
+     AND lower(trim(o.tutor_nombre))=lower(trim(dv2_patients.tutor_nombre))
+  ) AND (${changed})
+ `).bind(id,...(scope?[values.familia_id]:[]),...next.flatMap(value=>[value,value]),id,...next);
+ await db.batch([synchronize,change]);
+}
 async function audit(db,entity,id,action){await db.prepare('INSERT INTO dv2_audit(id,entity,entity_id,action) VALUES(?,?,?,?)').bind(uid(),entity,id,action).run()}
 function validIngreso(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s&&s<=new Date(Date.now()-21600000).toISOString().slice(0,10)}
 async function ensurePatientSexColumn(db){const cols=(await db.prepare('PRAGMA table_info(dv2_patients)').all()).results;for(const col of ['sexo','fecha_ingreso','familia_id','odontograma_revisado']){if(cols.some(c=>c.name===col))continue;try{await db.prepare('ALTER TABLE dv2_patients ADD COLUMN '+col+' TEXT').run()}catch(err){if(!/duplicate column name/i.test(String(err?.message||err)))throw err}}}
@@ -84,7 +106,7 @@ if(respuestaEscuelas)return respuestaEscuelas;
   await ensurePatientSexColumn(db);
   const d=await read(req);if(!d||!str(d.nombre)||!d.nombre.trim())return E('Nombre obligatorio');const x=fields(d,allow.patients);x.fecha_ingreso=x.fecha_ingreso||new Date(Date.now()-21600000).toISOString().slice(0,10);if(!validIngreso(x.fecha_ingreso))return E('Fecha de ingreso inválida');if(!safe(x))return E('Datos inválidos');const id=uid();
   const result=await db.batch([db.prepare("UPDATE dv2_counter SET value=value+1 WHERE name='patient'"),db.prepare(`INSERT INTO dv2_patients(id,folio,${Object.keys(x).join(',')}) VALUES(?,(SELECT value FROM dv2_counter WHERE name='patient'),${Object.keys(x).map(()=>'?').join(',')})`).bind(id,...Object.values(x))]);await audit(db,'patient',id,'create');return J({id},201) }
- const patient=p.match(/^\/api\/patients\/([a-f0-9-]+)$/);if(patient){const id=patient[1];if(m==='PATCH'){const d=await read(req);if(d&&(Object.hasOwn(d,'sexo')||Object.hasOwn(d,'fecha_ingreso')||Object.hasOwn(d,'familia_id')||Object.hasOwn(d,'odontograma_revisado')))await ensurePatientSexColumn(db);const x=d&&fields(d,allow.patients);if(x&&Object.hasOwn(x,'fecha_ingreso')&&!validIngreso(x.fecha_ingreso))return E('Fecha de ingreso inválida');if(!x||!safe(x)||!Object.keys(x).length)return E('Datos inválidos');await db.prepare(`UPDATE dv2_patients SET ${Object.keys(x).map(k=>k+'=?').join(',')},updated_at=CURRENT_TIMESTAMP WHERE id=?`).bind(...Object.values(x),id).run();await audit(db,'patient',id,'update');return J({ok:true})}if(m==='GET'){const row=await db.prepare('SELECT * FROM dv2_patients WHERE id=?').bind(id).first();if(!row)return E('Paciente no encontrado',404);const aux=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='dv_identity_import'").first();if(aux){const meta=await db.prepare('SELECT edad_historica,nacimiento_estimado FROM dv_identity_import WHERE patient_id=?').bind(id).first();if(meta)Object.assign(row,meta)}return J(row)}}
+ const patient=p.match(/^\/api\/patients\/([a-f0-9-]+)$/);if(patient){const id=patient[1];if(m==='PATCH'){const d=await read(req);if(d&&(Object.hasOwn(d,'sexo')||Object.hasOwn(d,'fecha_ingreso')||Object.hasOwn(d,'familia_id')||Object.hasOwn(d,'odontograma_revisado')||sharedIdentityFields.some(k=>Object.hasOwn(d,k))))await ensurePatientSexColumn(db);const x=d&&fields(d,allow.patients);if(x&&Object.hasOwn(x,'fecha_ingreso')&&!validIngreso(x.fecha_ingreso))return E('Fecha de ingreso inválida');if(!x||!safe(x)||!Object.keys(x).length)return E('Datos inválidos');await updatePatientIdentity(db,id,x);await audit(db,'patient',id,'update');return J({ok:true})}if(m==='GET'){const row=await db.prepare('SELECT * FROM dv2_patients WHERE id=?').bind(id).first();if(!row)return E('Paciente no encontrado',404);const aux=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='dv_identity_import'").first();if(aux){const meta=await db.prepare('SELECT edad_historica,nacimiento_estimado FROM dv_identity_import WHERE patient_id=?').bind(id).first();if(meta)Object.assign(row,meta)}return J(row)}}
  const patientDelete=p.match(/^\/api\/patients\/([a-f0-9-]+)$/);
  if(patientDelete&&m==='DELETE'){
   const id=patientDelete[1];
